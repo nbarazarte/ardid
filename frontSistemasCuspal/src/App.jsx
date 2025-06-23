@@ -34,7 +34,6 @@ function App() {
     <Router basename="/">
       <RouteChangeTracker />  {/* Este componente rastrea los cambios de ruta */}
       <div className=''>
-
         <Routes>
           <Route path="/entrar" element={<Entrar />} />
           <Route path="/registrar" element={<Registrar />} />

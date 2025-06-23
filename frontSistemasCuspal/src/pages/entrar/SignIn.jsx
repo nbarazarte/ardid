@@ -73,7 +73,7 @@ export default function SignIn(props) {
   const [passwordErrorMessage, setPasswordErrorMessage] = useState("");
   const [open, setOpen] = useState(false);
 
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
@@ -90,11 +90,11 @@ export default function SignIn(props) {
     try {
       const response = await axios.post(
         `${url}login`,
-        { username, password },
+        { email, password },
         { headers }
       );
       localStorage.setItem("token", response.data.token);
-      localStorage.setItem("username", username); // Guardar username en localStorage
+      localStorage.setItem("email", email); // Guardar username en localStorage
       window.location.href = "/inicio"; // Redirigir a la ruta protegida
     } catch (err) {
       setError("Error en el inicio de sesión");
@@ -169,8 +169,8 @@ export default function SignIn(props) {
                 fullWidth
                 variant="outlined"
                 color={emailError ? "error" : "primary"}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </FormControl>
             <FormControl>

@@ -125,6 +125,10 @@ export default function SignUp(props) {
       );
       setSuccess("Registro exitoso. Ahora puedes iniciar sesión.");
       setError("");
+
+      localStorage.setItem("token", response.data.token);
+      localStorage.setItem("username", username); // Guardar username en localStorage
+      window.location.href = "/inicio"; // Redirigir a la ruta protegida
     } catch (err) {
       setError("Error en el registro");
       setSuccess("");
@@ -158,7 +162,7 @@ export default function SignUp(props) {
                 required
                 fullWidth
                 id="name"
-                placeholder="Pperez"
+                placeholder="agomez"
                 error={nameError}
                 helperText={nameErrorMessage}
                 color={nameError ? "error" : "primary"}
@@ -205,7 +209,7 @@ export default function SignUp(props) {
             </FormControl>
 
             <Button
-              type="submit"
+              type="button"
               fullWidth
               variant="contained"
               onClick={() => {

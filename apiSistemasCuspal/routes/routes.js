@@ -19,8 +19,15 @@ router.post('/register', async (req, res) => {
     try {
         const { username, password, email } = req.body;
         const hashedPassword = await bcrypt.hash(password, 10);
-        const result = await pool.query('INSERT INTO usuarios (username, password, email) VALUES ($1, $2, $3) RETURNING *', [username, hashedPassword, email]);
-        res.status(201).json(result.rows[0]);
+        const guardarUsuario = await pool.query('INSERT INTO usuarios (username, password, email) VALUES ($1, $2, $3) RETURNING *', [username, hashedPassword, email]);
+        //res.status(201).json(guardarUsuario.rows[0]);
+        const result = await pool.query('SELECT * FROM usuarios WHERE email = $1', [email]);
+        const user = result.rows[0];
+        
+        const token = jwt.sign({ id: user.id, username: user.username }, 'secret', { expiresIn: '1h' });
+        await pool.query('INSERT INTO auth_tokens (user_id, token, expires_at) VALUES ($1, $2, $3)', [user.id, token, new Date(Date.now() + 3600000)]);
+        res.json({ token });
+
     } catch (err) {
         console.error(err);
         res.status(500).send('Error en el servidor');
@@ -30,8 +37,8 @@ router.post('/register', async (req, res) => {
 // Login de usuario
 router.post('/login', async (req, res) => {
     try {
-        const { username, password } = req.body;
-        const result = await pool.query('SELECT * FROM usuarios WHERE email = $1', [username]);
+        const { email, password } = req.body;
+        const result = await pool.query('SELECT * FROM usuarios WHERE email = $1', [email]);
         if (result.rows.length === 0) return res.status(404).send('Usuario no encontrado');
 
         const user = result.rows[0];
@@ -46,13 +53,5 @@ router.post('/login', async (req, res) => {
         res.status(500).send('Error en el servidor');
     }
 });
-
-const obtenerFechaValor = () => {
-    const fechaActual = new Date();
-    const año = fechaActual.getFullYear();
-    const mes = String(fechaActual.getMonth() + 1).padStart(2, '0');
-    const dia = String(fechaActual.getDate()).padStart(2, '0');
-    return `${año}-${mes}-${dia}`;
-}
 
 module.exports = router;
