@@ -1,13 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  usuarioId: 0,
-  userName: "",
-  userEmail: "",
+  usuarioId: null,
+  userName: '',
+  userEmail: '',
 };
 
 export const puntoCuentaSlice = createSlice({
-  name: "puntoCuenta",
+  name: 'puntoCuenta',
   initialState,
   reducers: {
     setUsuarioId: (state, action) => {

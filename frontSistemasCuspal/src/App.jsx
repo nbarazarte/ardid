@@ -37,7 +37,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Entrar />} />
           <Route path="/registrar" element={<Registrar />} />
-          <Route path="/inicio" element={token ? <Inicio /> : <Navigate to="/entrar" />} />
+          <Route path="/inicio" element={token ? <Inicio /> : <Navigate to="/" />} />
         </Routes>
       </div>
     </Router>

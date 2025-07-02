@@ -18,6 +18,7 @@ import AppTheme from "../shared-theme/AppTheme";
 import ColorModeSelect from "../shared-theme/ColorModeSelect";
 import { SitemarkIcon } from "./components/CustomIcons";
 
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -25,7 +26,7 @@ import {
   setUsuarioId,
   setUserName,
   setUserEmail,
-} from "../../store/puntoCuentaSlice"
+} from "../../store/puntoCuentaSlice";
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: "flex",
@@ -69,7 +70,8 @@ const SignInContainer = styled(Stack)(({ theme }) => ({
   },
 }));
 
-export default function SignIn(props) {
+const SignIn = (props) => {
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const direccion = import.meta.env.REACT_APP_URL_API_BOTON_LOCAL;
   const [url] = useState(direccion);
@@ -97,7 +99,6 @@ export default function SignIn(props) {
   const handleSubmit = async (event) => {
     //console.log(email, password);
 
-
     try {
       const response = await axios.post(
         `${url}login`,
@@ -107,13 +108,11 @@ export default function SignIn(props) {
       //console.log(response.data.username);
       //console.log(response.data.email);
 
-
       dispatch(setUsuarioId(response.data.id));
       dispatch(setUserName(response.data.username));
       dispatch(setUserEmail(response.data.email));
       localStorage.setItem("token", response.data.token);
-
-      window.location.href = "/inicio"; // Redirigir a la ruta protegida
+      navigate("/inicio");
     } catch (err) {
       setError("Error en el inicio de sesión");
     }
@@ -242,4 +241,6 @@ export default function SignIn(props) {
       </SignInContainer>
     </AppTheme>
   );
-}
+};
+
+export default SignIn;
