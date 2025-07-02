@@ -22,6 +22,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Logo from "../../components/Logo";
 import TituloApp from "../../components/TituloApp";
+import ImagenFondo from "../../assets/images/fondo-cuspal.png";
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: "flex",
@@ -34,6 +35,7 @@ const Card = styled(MuiCard)(({ theme }) => ({
   [theme.breakpoints.up("sm")]: {
     maxWidth: "450px",
   },
+  
   boxShadow:
     "hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px",
   ...theme.applyStyles("dark", {
@@ -136,82 +138,87 @@ const SignIn = (props) => {
   };
 
   return (
-    <AppTheme {...props}>
-      <CssBaseline enableColorScheme />
-      <SignInContainer direction="column" justifyContent="space-between">
-        <ColorModeSelect
-          sx={{ position: "fixed", top: "1rem", right: "1rem" }}
-        />
-        <Card variant="outlined">
-          <Logo />
-          <TituloApp />
-          <Typography
-            component="h1"
-            variant="h1"
-            sx={{ width: "100%", fontSize: "clamp(1rem, 10vw, 1.15rem)" }}
-          >
-            Iniciar Sesión
-          </Typography>
+    <div
+      className="bg-cover bg-center h-full w-full"
+      style={{ backgroundImage: `url(${ImagenFondo})` }}
+    >
+      <AppTheme {...props}>
+        <CssBaseline enableColorScheme />
+        <SignInContainer direction="column" justifyContent="space-between">
+          <ColorModeSelect
+            sx={{ position: "fixed", top: "1rem", right: "1rem" }}
+          />
+          {/* <Card variant="outlined"> */}
+          <Card>
+            <Logo />
+            <TituloApp />
+            <Typography
+              component="h1"
+              variant="h1"
+              sx={{ width: "100%", fontSize: "clamp(1rem, 10vw, 1.15rem)" }}
+            >
+              Iniciar Sesión
+            </Typography>
 
-          <Box
-            component="form"
-            onSubmit={handleSubmit}
-            noValidate
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              width: "100%",
-              gap: 2,
-            }}
-          >
-            <FormControl>
-              <FormLabel htmlFor="email">Correo Electrónico</FormLabel>
-              <TextField
-                error={emailError}
-                helperText={emailErrorMessage}
-                id="email"
-                type="email"
-                name="email"
-                placeholder="usuario@email.com"
-                autoComplete="email"
-                autoFocus
-                required
-                fullWidth
-                variant="outlined"
-                color={emailError ? "error" : "primary"}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+            <Box
+              component="form"
+              onSubmit={handleSubmit}
+              noValidate
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                width: "100%",
+                gap: 2,
+              }}
+            >
+              <FormControl>
+                <FormLabel htmlFor="email">Correo Electrónico</FormLabel>
+                <TextField
+                  error={emailError}
+                  helperText={emailErrorMessage}
+                  id="email"
+                  type="email"
+                  name="email"
+                  placeholder="usuario@email.com"
+                  autoComplete="email"
+                  autoFocus
+                  required
+                  fullWidth
+                  variant="outlined"
+                  color={emailError ? "error" : "primary"}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </FormControl>
+              <FormControl>
+                <FormLabel htmlFor="password">Contraseña</FormLabel>
+                <TextField
+                  error={passwordError}
+                  helperText={passwordErrorMessage}
+                  name="password"
+                  placeholder="••••••"
+                  type="password"
+                  id="password"
+                  autoComplete="current-password"
+                  autoFocus
+                  required
+                  fullWidth
+                  variant="outlined"
+                  color={passwordError ? "error" : "primary"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </FormControl>
+              <FormControlLabel
+                control={<Checkbox value="remember" color="primary" />}
+                label="Recordarme"
               />
-            </FormControl>
-            <FormControl>
-              <FormLabel htmlFor="password">Contraseña</FormLabel>
-              <TextField
-                error={passwordError}
-                helperText={passwordErrorMessage}
-                name="password"
-                placeholder="••••••"
-                type="password"
-                id="password"
-                autoComplete="current-password"
-                autoFocus
-                required
-                fullWidth
-                variant="outlined"
-                color={passwordError ? "error" : "primary"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </FormControl>
-            <FormControlLabel
-              control={<Checkbox value="remember" color="primary" />}
-              label="Recordarme"
-            />
-            <ForgotPassword open={open} handleClose={handleClose} />
-            <Button type="submit" fullWidth variant="contained">
-              Entrar
-            </Button>
+              <ForgotPassword open={open} handleClose={handleClose} />
+              <Button type="submit" fullWidth variant="contained">
+                Entrar
+              </Button>
 
-            {/* <Link
+              {/* <Link
               component="button"
               type="button"
               onClick={handleClickOpen}
@@ -220,10 +227,11 @@ const SignIn = (props) => {
             >
               ¿Olvidó su contraseña?
             </Link> */}
-          </Box>
-        </Card>
-      </SignInContainer>
-    </AppTheme>
+            </Box>
+          </Card>
+        </SignInContainer>
+      </AppTheme>
+    </div>
   );
 };
 

@@ -19,6 +19,7 @@ import { SitemarkIcon } from "./components/CustomIcons";
 import axios from "axios";
 import Logo from "../../components/Logo";
 import TituloApp from "../../components/TituloApp";
+import ImagenFondo from "../../assets/images/fondo-cuspal.png";
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: "flex",
@@ -138,94 +139,101 @@ export default function SignUp(props) {
   };
 
   return (
-    <AppTheme {...props}>
-      <CssBaseline enableColorScheme />
-      <ColorModeSelect sx={{ position: "fixed", top: "1rem", right: "1rem" }} />
-      <SignUpContainer direction="column" justifyContent="space-between">
-        <Card variant="outlined">
-          <Logo />
-          <TituloApp />
-          <Typography
-            component="h1"
-            variant="h4"
-            sx={{ width: "100%", fontSize: "clamp(1rem, 10vw, 1.15rem)" }}
-          >
-            Registro de Usuarios
-          </Typography>
-          <Box
-            component="form"
-            //onSubmit={handleSubmit}
-            sx={{ display: "flex", flexDirection: "column", gap: 2 }}
-          >
-            <FormControl>
-              <FormLabel htmlFor="name">Usuario</FormLabel>
-              <TextField
-                autoComplete="name"
-                name="name"
-                required
-                fullWidth
-                id="name"
-                placeholder="usuario"
-                error={nameError}
-                helperText={nameErrorMessage}
-                color={nameError ? "error" : "primary"}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
-            </FormControl>
-            <FormControl>
-              <FormLabel htmlFor="email">Correo Electrónico</FormLabel>
-              <TextField
-                required
-                fullWidth
-                id="email"
-                placeholder="usuario@email.com"
-                name="email"
-                autoComplete="email"
-                variant="outlined"
-                error={emailError}
-                helperText={emailErrorMessage}
-                color={passwordError ? "error" : "primary"}
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                }}
-              />
-            </FormControl>
-            <FormControl>
-              <FormLabel htmlFor="password">Contraseña</FormLabel>
-              <TextField
-                required
-                fullWidth
-                name="password"
-                placeholder="••••••"
-                type="password"
-                id="password"
-                autoComplete="new-password"
-                variant="outlined"
-                error={passwordError}
-                helperText={passwordErrorMessage}
-                color={passwordError ? "error" : "primary"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </FormControl>
-
-            <Button
-              type="button"
-              fullWidth
-              variant="contained"
-              onClick={() => {
-                validateInputs() === true
-                  ? handleSubmit()
-                  : event.preventDefault();
-              }}
+    <div
+      className="bg-cover bg-center h-full w-full"
+      style={{ backgroundImage: `url(${ImagenFondo})` }}
+    >
+      <AppTheme {...props}>
+        <CssBaseline enableColorScheme />
+        <ColorModeSelect
+          sx={{ position: "fixed", top: "1rem", right: "1rem" }}
+        />
+        <SignUpContainer direction="column" justifyContent="space-between">
+          <Card variant="outlined">
+            <Logo />
+            <TituloApp />
+            <Typography
+              component="h1"
+              variant="h4"
+              sx={{ width: "100%", fontSize: "clamp(1rem, 10vw, 1.15rem)" }}
             >
-              Guardar Datos
-            </Button>
-          </Box>
-        </Card>
-      </SignUpContainer>
-    </AppTheme>
+              Registro de Usuarios
+            </Typography>
+            <Box
+              component="form"
+              //onSubmit={handleSubmit}
+              sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+            >
+              <FormControl>
+                <FormLabel htmlFor="name">Usuario</FormLabel>
+                <TextField
+                  autoComplete="name"
+                  name="name"
+                  required
+                  fullWidth
+                  id="name"
+                  placeholder="usuario"
+                  error={nameError}
+                  helperText={nameErrorMessage}
+                  color={nameError ? "error" : "primary"}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
+              </FormControl>
+              <FormControl>
+                <FormLabel htmlFor="email">Correo Electrónico</FormLabel>
+                <TextField
+                  required
+                  fullWidth
+                  id="email"
+                  placeholder="usuario@email.com"
+                  name="email"
+                  autoComplete="email"
+                  variant="outlined"
+                  error={emailError}
+                  helperText={emailErrorMessage}
+                  color={passwordError ? "error" : "primary"}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                  }}
+                />
+              </FormControl>
+              <FormControl>
+                <FormLabel htmlFor="password">Contraseña</FormLabel>
+                <TextField
+                  required
+                  fullWidth
+                  name="password"
+                  placeholder="••••••"
+                  type="password"
+                  id="password"
+                  autoComplete="new-password"
+                  variant="outlined"
+                  error={passwordError}
+                  helperText={passwordErrorMessage}
+                  color={passwordError ? "error" : "primary"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </FormControl>
+
+              <Button
+                type="button"
+                fullWidth
+                variant="contained"
+                onClick={() => {
+                  validateInputs() === true
+                    ? handleSubmit()
+                    : event.preventDefault();
+                }}
+              >
+                Guardar Datos
+              </Button>
+            </Box>
+          </Card>
+        </SignUpContainer>
+      </AppTheme>
+    </div>
   );
 }
