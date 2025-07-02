@@ -1,8 +1,8 @@
 import { configureStore } from '@reduxjs/toolkit';
-import debitoInmediatoReducer from './debitoInmediatoSlice';
+import puntoCuentaReducer from './puntoCuentaSlice';
 
 export const store = configureStore({
     reducer: {
-        debitoInmediato: debitoInmediatoReducer,
+        puntoCuenta: puntoCuentaReducer,
     },
 });

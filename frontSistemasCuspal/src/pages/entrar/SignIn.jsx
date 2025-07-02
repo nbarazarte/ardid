@@ -17,7 +17,15 @@ import ForgotPassword from "./components/ForgotPassword";
 import AppTheme from "../shared-theme/AppTheme";
 import ColorModeSelect from "../shared-theme/ColorModeSelect";
 import { SitemarkIcon } from "./components/CustomIcons";
+
 import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+
+import {
+  setUsuarioId,
+  setUserName,
+  setUserEmail,
+} from "../../store/puntoCuentaSlice"
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: "flex",
@@ -62,8 +70,9 @@ const SignInContainer = styled(Stack)(({ theme }) => ({
 }));
 
 export default function SignIn(props) {
-  const urlApiBoton = import.meta.env.REACT_APP_URL_API_BOTON_LOCAL;
-  const [url] = useState(urlApiBoton);
+  const dispatch = useDispatch();
+  const direccion = import.meta.env.REACT_APP_URL_API_BOTON_LOCAL;
+  const [url] = useState(direccion);
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
   const headers = { Authorization: `Bearer ${tokenApi}` };
 
@@ -86,6 +95,8 @@ export default function SignIn(props) {
   };
 
   const handleSubmit = async (event) => {
+    //console.log(email, password);
+
 
     try {
       const response = await axios.post(
@@ -93,8 +104,15 @@ export default function SignIn(props) {
         { email, password },
         { headers }
       );
+      //console.log(response.data.username);
+      //console.log(response.data.email);
+
+
+      dispatch(setUsuarioId(response.data.id));
+      dispatch(setUserName(response.data.username));
+      dispatch(setUserEmail(response.data.email));
       localStorage.setItem("token", response.data.token);
-      localStorage.setItem("email", email); // Guardar username en localStorage
+
       window.location.href = "/inicio"; // Redirigir a la ruta protegida
     } catch (err) {
       setError("Error en el inicio de sesión");

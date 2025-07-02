@@ -13,10 +13,10 @@ const { styleText } = require('node:util');
 
 app.use(cors());
 app.use(express.json());
-app.use('/heros', usuariosRouter); // Ajuste de rutas
+app.use('/cuspal', usuariosRouter); // Ajuste de rutas
 
 app.get('/', (req, res) => {
-    res.send('API, HEROS TECHNOLOGY!');
+    res.send('API, Punto de Cuentas!');
 });
 
 app.listen(port, () => {

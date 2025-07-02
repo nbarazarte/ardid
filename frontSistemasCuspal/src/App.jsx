@@ -7,9 +7,9 @@ import { fas as solidIcons } from '@fortawesome/free-solid-svg-icons';
 import { fab as brandIcons } from '@fortawesome/free-brands-svg-icons';
 import { far as regularIcons } from '@fortawesome/free-regular-svg-icons';
 
-import Inicio from './components/Inicio';
+//import Inicio from './components/Inicio';
+import Inicio from './pages/inicio/Dashboard';
 import Entrar from './pages/entrar/SignIn'
-import Entrada from './components/Entrar'
 import Registrar from './pages/registrar/SignUp';
 
 library.add(solidIcons, brandIcons, regularIcons); // Añade conjuntos de íconos
@@ -35,7 +35,7 @@ function App() {
       <RouteChangeTracker />  {/* Este componente rastrea los cambios de ruta */}
       <div className=''>
         <Routes>
-          <Route path="/entrar" element={<Entrar />} />
+          <Route path="/" element={<Entrar />} />
           <Route path="/registrar" element={<Registrar />} />
           <Route path="/inicio" element={token ? <Inicio /> : <Navigate to="/entrar" />} />
         </Routes>
