@@ -6,8 +6,8 @@ const initialState = {
   userEmail: '',
 };
 
-export const puntoCuentaSlice = createSlice({
-  name: 'puntoCuenta',
+export const plantillaSlice = createSlice({
+  name: 'plantilla',
   initialState,
   reducers: {
     setUsuarioId: (state, action) => {
@@ -24,6 +24,6 @@ export const puntoCuentaSlice = createSlice({
   },
 });
 
-export const { setUsuarioId, setUserName, setUserEmail } = puntoCuentaSlice.actions;
+export const { setUsuarioId, setUserName, setUserEmail } = plantillaSlice.actions;
 
-export default puntoCuentaSlice.reducer;
+export default plantillaSlice.reducer;

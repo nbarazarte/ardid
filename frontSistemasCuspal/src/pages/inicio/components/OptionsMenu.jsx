@@ -1,4 +1,5 @@
-import * as React from "react";
+import { useState, useEffect, Fragment } from "react";
+//import * as React from "react";
 import { styled } from "@mui/material/styles";
 import Divider, { dividerClasses } from "@mui/material/Divider";
 import Menu from "@mui/material/Menu";
@@ -11,19 +12,26 @@ import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import MenuButton from "./MenuButton";
 
-
 import { useNavigate } from "react-router-dom";
+import { handleLogout } from "../../../../utils/utils";
 
 const MenuItem = styled(MuiMenuItem)({
   margin: "2px 0",
 });
 
 export default function OptionsMenu() {
-
-
   const navigate = useNavigate();
 
-  const [anchorEl, setAnchorEl] = React.useState(null);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [salir, setSalir] = useState(false);
+
+  useEffect(() => {
+    if (salir == true) {
+      handleLogout(navigate);
+      setSalir(false);
+    }
+  }, [salir, navigate]);
+
   const open = Boolean(anchorEl);
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -32,27 +40,8 @@ export default function OptionsMenu() {
     setAnchorEl(null);
   };
 
-  const handleLogout = async () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("username");
-
-    /* try {
-      const response = await axios.post(
-        `${url}login`,
-        { email, password },
-        { headers }
-      );
-
-      window.location.href = "/"; // Redirigir a la ruta protegida
-    } catch (err) {
-      setError("Error en el inicio de sesión");
-    } */
-
-    navigate("/");
-  };
-
   return (
-    <React.Fragment>
+    <Fragment>
       <MenuButton
         aria-label="Open menu"
         onClick={handleClick}
@@ -80,10 +69,10 @@ export default function OptionsMenu() {
           },
         }}
       >
-        <MenuItem onClick={handleClose}>Mi Perfil</MenuItem>
-        <Divider />
+        {/* <MenuItem onClick={handleClose}>Mi Perfil</MenuItem>
+        <Divider /> */}
         <MenuItem
-          onClick={handleLogout}
+          onClick={() => setSalir(true)}
           sx={{
             [`& .${listItemIconClasses.root}`]: {
               ml: "auto",
@@ -97,6 +86,6 @@ export default function OptionsMenu() {
           </ListItemIcon>
         </MenuItem>
       </Menu>
-    </React.Fragment>
+    </Fragment>
   );
 }

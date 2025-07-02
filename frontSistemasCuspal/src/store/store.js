@@ -1,8 +1,8 @@
 import { configureStore } from '@reduxjs/toolkit';
-import puntoCuentaReducer from './puntoCuentaSlice';
+import plantillaReducer from './plantillaSlice';
 
 export const store = configureStore({
     reducer: {
-        puntoCuenta: puntoCuentaReducer,
+        plantilla: plantillaReducer,
     },
 });

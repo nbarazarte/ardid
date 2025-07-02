@@ -17,6 +17,8 @@ import AppTheme from "../shared-theme/AppTheme";
 import ColorModeSelect from "../shared-theme/ColorModeSelect";
 import { SitemarkIcon } from "./components/CustomIcons";
 import axios from "axios";
+import Logo from "../../components/Logo";
+import TituloApp from "../../components/TituloApp";
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: "flex",
@@ -68,8 +70,8 @@ export default function SignUp(props) {
   const [nameError, setNameError] = useState(false);
   const [nameErrorMessage, setNameErrorMessage] = useState("");
 
-  const urlApiBoton = import.meta.env.REACT_APP_URL_API_BOTON_LOCAL;
-  const [url, setUrl] = useState(urlApiBoton);
+  const direccion = import.meta.env.REACT_APP_URL_API_BOTON_LOCAL;
+  const url = direccion;
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
   const headers = { Authorization: `Bearer ${tokenApi}` };
 
@@ -141,11 +143,12 @@ export default function SignUp(props) {
       <ColorModeSelect sx={{ position: "fixed", top: "1rem", right: "1rem" }} />
       <SignUpContainer direction="column" justifyContent="space-between">
         <Card variant="outlined">
-          <SitemarkIcon />
+          <Logo />
+          <TituloApp />
           <Typography
             component="h1"
             variant="h4"
-            sx={{ width: "100%", fontSize: "clamp(2rem, 10vw, 2.15rem)" }}
+            sx={{ width: "100%", fontSize: "clamp(1rem, 10vw, 1.15rem)" }}
           >
             Registro de Usuarios
           </Typography>
@@ -162,7 +165,7 @@ export default function SignUp(props) {
                 required
                 fullWidth
                 id="name"
-                placeholder="agomez"
+                placeholder="usuario"
                 error={nameError}
                 helperText={nameErrorMessage}
                 color={nameError ? "error" : "primary"}

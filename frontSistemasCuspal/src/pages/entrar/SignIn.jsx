@@ -20,13 +20,8 @@ import { SitemarkIcon } from "./components/CustomIcons";
 
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { useDispatch, useSelector } from "react-redux";
-
-import {
-  setUsuarioId,
-  setUserName,
-  setUserEmail,
-} from "../../store/puntoCuentaSlice";
+import Logo from "../../components/Logo";
+import TituloApp from "../../components/TituloApp";
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: "flex",
@@ -72,9 +67,8 @@ const SignInContainer = styled(Stack)(({ theme }) => ({
 
 const SignIn = (props) => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
   const direccion = import.meta.env.REACT_APP_URL_API_BOTON_LOCAL;
-  const [url] = useState(direccion);
+  const url = direccion;
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
   const headers = { Authorization: `Bearer ${tokenApi}` };
 
@@ -97,7 +91,33 @@ const SignIn = (props) => {
   };
 
   const handleSubmit = async (event) => {
-    //console.log(email, password);
+    event.preventDefault();
+
+    let isValid = true;
+
+    // Validar email
+    if (!email || !/\S+@\S+\.\S+/.test(email)) {
+      setEmailError(true);
+      setEmailErrorMessage("Ingrese un correo electrónico válido.");
+      isValid = false;
+    } else {
+      setEmailError(false);
+      setEmailErrorMessage("");
+    }
+
+    // Validar contraseña
+    if (!password || password.length < 6) {
+      setPasswordError(true);
+      setPasswordErrorMessage(
+        "La contraseña debe tener al menos 6 caracteres."
+      );
+      isValid = false;
+    } else {
+      setPasswordError(false);
+      setPasswordErrorMessage("");
+    }
+
+    if (!isValid) return;
 
     try {
       const response = await axios.post(
@@ -105,43 +125,14 @@ const SignIn = (props) => {
         { email, password },
         { headers }
       );
-      //console.log(response.data.username);
-      //console.log(response.data.email);
-
-      dispatch(setUsuarioId(response.data.id));
-      dispatch(setUserName(response.data.username));
-      dispatch(setUserEmail(response.data.email));
+      localStorage.setItem("userId", response.data.id);
       localStorage.setItem("token", response.data.token);
+      localStorage.setItem("userName", response.data.username);
+      localStorage.setItem("userEmail", response.data.email);
       navigate("/inicio");
     } catch (err) {
-      setError("Error en el inicio de sesión");
+      console.log(err);
     }
-  };
-
-  const validateInputs = () => {
-    const email = document.getElementById("email");
-    const password = document.getElementById("password");
-
-    let isValid = true;
-
-    if (!email.value || !/\S+@\S+\.\S+/.test(email.value)) {
-      setEmailError(true);
-      setEmailErrorMessage("Please enter a valid email address.");
-      isValid = false;
-    } else {
-      setEmailError(false);
-      setEmailErrorMessage("");
-    }
-
-    if (!password.value || password.value.length < 6) {
-      setPasswordError(true);
-      setPasswordErrorMessage("Password must be at least 6 characters long.");
-      isValid = false;
-    } else {
-      setPasswordError(false);
-      setPasswordErrorMessage("");
-    }
-    return isValid;
   };
 
   return (
@@ -152,17 +143,19 @@ const SignIn = (props) => {
           sx={{ position: "fixed", top: "1rem", right: "1rem" }}
         />
         <Card variant="outlined">
-          <SitemarkIcon />
+          <Logo />
+          <TituloApp />
           <Typography
             component="h1"
-            variant="h4"
-            sx={{ width: "100%", fontSize: "clamp(2rem, 10vw, 2.15rem)" }}
+            variant="h1"
+            sx={{ width: "100%", fontSize: "clamp(1rem, 10vw, 1.15rem)" }}
           >
             Iniciar Sesión
           </Typography>
+
           <Box
             component="form"
-            //onSubmit={handleSubmito}
+            onSubmit={handleSubmit}
             noValidate
             sx={{
               display: "flex",
@@ -214,20 +207,11 @@ const SignIn = (props) => {
               label="Recordarme"
             />
             <ForgotPassword open={open} handleClose={handleClose} />
-            <Button
-              type="button"
-              fullWidth
-              variant="contained"
-              onClick={() => {
-                validateInputs() === true
-                  ? handleSubmit()
-                  : event.preventDefault();
-              }}
-            >
+            <Button type="submit" fullWidth variant="contained">
               Entrar
             </Button>
 
-            <Link
+            {/* <Link
               component="button"
               type="button"
               onClick={handleClickOpen}
@@ -235,7 +219,7 @@ const SignIn = (props) => {
               sx={{ alignSelf: "center" }}
             >
               ¿Olvidó su contraseña?
-            </Link>
+            </Link> */}
           </Box>
         </Card>
       </SignInContainer>

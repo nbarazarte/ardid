@@ -54,7 +54,7 @@ router.post("/login", async (req, res) => {
       return res.status(404).send("Usuario no encontrado");
 
     const user = result.rows[0];
-  
+
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) return res.status(401).send("Contraseña incorrecta");
 
@@ -68,12 +68,26 @@ router.post("/login", async (req, res) => {
     res.json({
       id: user.id,
       username: user.username,
-      email:user.email,
+      email: user.email,
       token: token,
     });
   } catch (err) {
     console.error(err.message);
     res.status(500).send("Error en el servidor");
+  }
+});
+
+// Logout de usuario
+router.post("/logout", async (req, res) => {
+  try {
+    const { userId } = req.body;
+
+    await pool.query("DELETE FROM auth_tokens WHERE user_id = $1", [userId]);
+
+    res.send("Sesión cerrada correctamente");
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Error al cerrar sesión");
   }
 });
 
