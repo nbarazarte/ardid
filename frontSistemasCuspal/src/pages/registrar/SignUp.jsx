@@ -149,7 +149,8 @@ export default function SignUp(props) {
           sx={{ position: "fixed", top: "1rem", right: "1rem" }}
         />
         <SignUpContainer direction="column" justifyContent="space-between">
-          <Card variant="outlined">
+          {/* <Card variant="outlined"> */}
+          <Card>
             <Logo />
             <TituloApp />
             <Typography
