@@ -1,16 +1,24 @@
-import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Route, Routes, Link, Navigate, useLocation } from 'react-router-dom';
-import ReactGA from 'react-ga';
-import './styles.css';
-import { library } from '@fortawesome/fontawesome-svg-core';
-import { fas as solidIcons } from '@fortawesome/free-solid-svg-icons';
-import { fab as brandIcons } from '@fortawesome/free-brands-svg-icons';
-import { far as regularIcons } from '@fortawesome/free-regular-svg-icons';
+import React, { useEffect } from "react";
+import {
+  BrowserRouter as Router,
+  Route,
+  Routes,
+  Link,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
+import ReactGA from "react-ga";
+import "./styles.css";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { fas as solidIcons } from "@fortawesome/free-solid-svg-icons";
+import { fab as brandIcons } from "@fortawesome/free-brands-svg-icons";
+import { far as regularIcons } from "@fortawesome/free-regular-svg-icons";
 
-//import Inicio from './components/Inicio';
-import Inicio from './pages/inicio/Dashboard';
-import Entrar from './pages/entrar/SignIn'
-import Registrar from './pages/registrar/SignUp';
+// Auth Pages
+import Entrar from "./pages/auth/entrar/SignIn";
+import Registrar from "./pages/auth/registrar/SignUp";
+// Layout de la aplicación
+import Layout from "./pages/inicio/Layout";
 
 library.add(solidIcons, brandIcons, regularIcons); // Añade conjuntos de íconos
 
@@ -28,16 +36,27 @@ const RouteChangeTracker = () => {
 };
 
 function App() {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
 
   return (
     <Router basename="/">
-      <RouteChangeTracker />  {/* Este componente rastrea los cambios de ruta */}
-      <div className=''>
+      <RouteChangeTracker /> {/* Este componente rastrea los cambios de ruta */}
+      <div className="">
         <Routes>
           <Route path="/" element={<Entrar />} />
           <Route path="/registrar" element={<Registrar />} />
-          <Route path="/inicio" element={token ? <Inicio /> : <Navigate to="/" />} />
+          <Route
+            path="/inicio"
+            element={token ? <Layout /> : <Navigate to="/" />}
+          />
+          <Route
+            path="/guardar"
+            element={token ? <Layout /> : <Navigate to="/" />}
+          />
+          <Route
+            path="/buscar"
+            element={token ? <Layout /> : <Navigate to="/" />}
+          />          
         </Routes>
       </div>
     </Router>
