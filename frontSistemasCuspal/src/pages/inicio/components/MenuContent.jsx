@@ -24,7 +24,7 @@ export default function MenuContent() {
       <List dense>
         {mainListItems.map((item, index) => (
           <ListItem key={index} disablePadding sx={{ display: "block" }}>
-            <ListItemButton selected={index === 0} onClick={() => navigate(item.ruta)}>
+            <ListItemButton  onClick={() => navigate(item.ruta)}>{/* selected={index === 0} */}
               <ListItemIcon>{item.icon}</ListItemIcon>
               <ListItemText primary={item.text} />
             </ListItemButton>
