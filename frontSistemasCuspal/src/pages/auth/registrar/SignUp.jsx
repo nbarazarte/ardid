@@ -134,7 +134,8 @@ export default function SignUp(props) {
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("userName", response.data.username);
       localStorage.setItem("userEmail", response.data.email);
-      navigate("/inicio");
+      //navigate("/inicio");
+      window.location.href = "/inicio";
     } catch (err) {
       setError("Error en el registro");
       setSuccess("");
