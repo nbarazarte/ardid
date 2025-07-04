@@ -16,6 +16,7 @@ import { styled } from "@mui/material/styles";
 import AppTheme from "../../shared-theme/AppTheme";
 import ColorModeSelect from "../../shared-theme/ColorModeSelect";
 import { SitemarkIcon } from "./components/CustomIcons";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Logo from "../../../components/Logo";
 import TituloApp from "../../../components/TituloApp";
@@ -64,6 +65,7 @@ const SignUpContainer = styled(Stack)(({ theme }) => ({
 }));
 
 export default function SignUp(props) {
+  const navigate = useNavigate();
   const [emailError, setEmailError] = useState(false);
   const [emailErrorMessage, setEmailErrorMessage] = useState("");
   const [passwordError, setPasswordError] = useState(false);
@@ -128,10 +130,11 @@ export default function SignUp(props) {
       );
       setSuccess("Registro exitoso. Ahora puedes iniciar sesión.");
       setError("");
-
+      localStorage.setItem("userId", response.data.id);
       localStorage.setItem("token", response.data.token);
-      localStorage.setItem("username", username); // Guardar username en localStorage
-      window.location.href = "/inicio"; // Redirigir a la ruta protegida
+      localStorage.setItem("userName", response.data.username);
+      localStorage.setItem("userEmail", response.data.email);
+      navigate("/inicio");
     } catch (err) {
       setError("Error en el registro");
       setSuccess("");

@@ -36,7 +36,12 @@ router.post("/register", async (req, res) => {
       "INSERT INTO auth_tokens (user_id, token, expires_at) VALUES ($1, $2, $3)",
       [user.id, token, new Date(Date.now() + 3600000)]
     );
-    res.json({ token });
+    res.json({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      token: token,
+    });
   } catch (err) {
     console.error(err);
     res.status(500).send("Error en el servidor");
