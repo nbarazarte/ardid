@@ -18,7 +18,7 @@ import { far as regularIcons } from "@fortawesome/free-regular-svg-icons";
 import Entrar from "./pages/auth/entrar/SignIn";
 import Registrar from "./pages/auth/registrar/SignUp";
 // Layout de la aplicación
-import Layout from "./pages/inicio/Layout";
+import Layout from "./pages/layout/Layout";
 
 library.add(solidIcons, brandIcons, regularIcons); // Añade conjuntos de íconos
 
