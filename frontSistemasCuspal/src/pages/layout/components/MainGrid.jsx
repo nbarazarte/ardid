@@ -14,11 +14,14 @@ export default function MainGrid() {
   const location = useLocation();
   const nombreSistema = import.meta.env.REACT_APP_NOMBRE_SISTEMA;
   return (
-    <Box sx={{ width: "100%", maxWidth: { sm: "100%", md: "1700px" } }}>
+    <Box
+      className="bg-transparent"
+      sx={{ width: "100%", maxWidth: { sm: "100%", md: "1700px" } }}
+    >
       {/* cards */}
 
       <Typography component="h2" variant="h6" sx={{ mb: 2 }}>
-        <div className="text-center text-2xl p-16">{nombreSistema}</div>
+        <div className="text-center text-2xl p-0">{nombreSistema}</div>
       </Typography>
 
       <Grid
@@ -26,6 +29,7 @@ export default function MainGrid() {
         spacing={2}
         columns={12}
         sx={{ mb: (theme) => theme.spacing(2) }}
+        //className="h-screen"
       >
         {/* Aquí se renderizan las páginas segun la ruta que se este mostrando */}
         {location.pathname == "/inicio" && <Inicio />}

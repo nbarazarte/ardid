@@ -16,6 +16,8 @@ import { styled } from "@mui/material/styles";
 import Button from "@mui/material/Button";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import Stack from "@mui/material/Stack";
+import Lottie from "lottie-react";
+import ErrorForm from "../../assets/LottieFiles/Animation - 1751622035697.json";
 
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -64,32 +66,32 @@ const GuardarPuntoCuenta = () => {
     const nuevosErrores = [];
 
     if (!titulo) {
-      nuevosErrores.push("* Debe ingresar el título del documento.");
+      nuevosErrores.push("* Título del documento.");
       isValid = false;
     }
 
     if (!tipoDocumento) {
-      nuevosErrores.push("* Debe seleccionar el tipo de documento.");
+      nuevosErrores.push("* Tipo de documento.");
       isValid = false;
     }
 
     if (!status) {
-      nuevosErrores.push("* Debe seleccionar el estatus del documento.");
+      nuevosErrores.push("* Estatus del documento.");
       isValid = false;
     }
 
     if (!fechaCreacion) {
-      nuevosErrores.push("* Debe seleccionar la fecha de creación.");
+      nuevosErrores.push("* Fecha de creación.");
       isValid = false;
     }
 
     if (!archivo) {
-      nuevosErrores.push("* Debe seleccionar un archivo.");
+      nuevosErrores.push("* Archivo a subir.");
       isValid = false;
     }
 
     if (!descripcion) {
-      nuevosErrores.push("* Debe indicar una descripción del documento.");
+      nuevosErrores.push("* Descripción del documento.");
       isValid = false;
     }
 
@@ -109,14 +111,22 @@ const GuardarPuntoCuenta = () => {
         sx={{ "& .MuiTextField-root": { m: 1, width: "25ch" } }}
         noValidate
         autoComplete="off"
-        className="w-full flex justify-center"
+        className="w-full flex justify-center items-center bg-transparent"
       >
-        <div className="w-full max-w-4xl pt-6">
+        <div className="w-full max-w-4xl pt-6 pb-6">
           {formErrors && (
             <>
-              <p className="text-base font-extralight text-red-500">
-                Faltan los siguientes campos:
-              </p>
+              <div className="flex flex-row gap-2">
+                <Lottie
+                  animationData={ErrorForm}
+                  loop={false}
+                  style={{ width: "2%", height: "2%" }}
+                />
+                <p className="text-base font-extralight text-red-500">
+                  Faltan los siguientes campos:
+                </p>
+              </div>
+
               <ul className="text-sm text-left mb-6 font-extralight text-red-500">
                 {mensajesError.map((mensaje, index) => (
                   <li key={index}>{mensaje}</li>
