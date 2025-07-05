@@ -12,7 +12,7 @@ const Inicio = () => {
       autoComplete="off"
       className="w-full flex justify-center"
     >
-      <div className="w-full rounded-lg p-0 text-center">
+      <div className="max-w-screen-xl rounded-lg p-0 text-center">
         <div className="flex items-center justify-center">
           <Lottie
             animationData={documento}

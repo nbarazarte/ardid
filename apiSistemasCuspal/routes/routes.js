@@ -96,4 +96,49 @@ router.post("/logout", async (req, res) => {
   }
 });
 
+//######## SISTEMA DE PUNTO DE CUENTA #######################
+
+// Obtener los tipos y estatus de los documentos
+router.get("/datos_maestro", async (req, res) => {
+  try {
+    const { str_tipo } = req.query;
+
+    const result = await pool.query(
+      'SELECT id, str_nombre	FROM "puntoCuenta".datos_maestro where str_tipo = $1 ORDER BY id DESC',
+      [str_tipo]
+    );
+
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Error en el servidor");
+  }
+});
+
+// Guardar un nuevo documento
+router.post("/documentos", async (req, res) => {
+  try {
+    const {
+      str_titulo,
+      tipo_id,
+      estatus_id,
+      str_ruta_archivo,
+      str_descripcion,
+    } = req.body;
+
+    const result = await pool.query(
+      `INSERT INTO "puntoCuenta".documentos 
+        (str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion) 
+       VALUES ($1, $2, $3, $4, $5) 
+       RETURNING *`,
+      [str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error("Error al guardar documento:", err.message);
+    res.status(500).send("Error en el servidor al guardar el documento");
+  }
+});
+
 module.exports = router;

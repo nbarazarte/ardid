@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import InputLabel from "@mui/material/InputLabel";
@@ -33,22 +33,49 @@ const VisuallyHiddenInput = styled("input")({
   width: 1,
 });
 
-const documentos = [
-  { value: "Punto de Cuenta" },
-  { value: "Acta de Asamblea" },
-];
-
-const estatus = [{ value: "Aprobado" }, { value: "Pendiente" }];
-
 const GuardarPuntoCuenta = () => {
+  const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
+  const url = direccion;
+  const tokenApi = import.meta.env.REACT_APP_TOKEN;
+  const headers = { Authorization: `Bearer ${tokenApi}` };
+
   const [titulo, setTitulo] = useState("");
   const [status, setStatus] = useState("");
+  const [estatus, setEstatus] = useState([]);
   const [tipoDocumento, setTipoDocumento] = useState("");
+  const [documentos, setDocumentos] = useState([]);
   const [fechaCreacion, setFechaCreacion] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [archivo, setArchivo] = useState(false);
   const [formErrors, setFormErrors] = useState(false);
   const [mensajesError, setMensajesError] = useState([]);
+
+  useEffect(() => {
+    const fetchdatosMaestro = async () => {
+      try {
+        const tipo_documento = await axios.get(`${url}datos_maestro`, {
+          headers,
+          params: {
+            str_tipo: "tipo_documento",
+          },
+        });
+
+        const estatus_documentos = await axios.get(`${url}datos_maestro`, {
+          headers,
+          params: {
+            str_tipo: "estatus",
+          },
+        });
+
+        setDocumentos(tipo_documento.data);
+        setEstatus(estatus_documentos.data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    fetchdatosMaestro();
+  }, []);
 
   const handleChangeTipoDocumento = (event) => {
     setTipoDocumento(event.target.value);
@@ -65,32 +92,32 @@ const GuardarPuntoCuenta = () => {
     const nuevosErrores = [];
 
     if (!titulo) {
-      nuevosErrores.push("* Título del documento.");
+      nuevosErrores.push("Título del documento.");
       isValid = false;
     }
 
     if (!tipoDocumento) {
-      nuevosErrores.push("* Tipo de documento.");
+      nuevosErrores.push("Tipo de documento.");
       isValid = false;
     }
 
     if (!status) {
-      nuevosErrores.push("* Estatus del documento.");
+      nuevosErrores.push("Estatus del documento.");
       isValid = false;
     }
 
     if (!fechaCreacion) {
-      nuevosErrores.push("* Fecha de creación.");
+      nuevosErrores.push("Fecha de creación.");
       isValid = false;
     }
 
     if (!archivo) {
-      nuevosErrores.push("* Archivo a subir.");
+      nuevosErrores.push("Archivo a subir.");
       isValid = false;
     }
 
     if (!descripcion) {
-      nuevosErrores.push("* Descripción del documento.");
+      nuevosErrores.push("Descripción del documento.");
       isValid = false;
     }
 
@@ -99,7 +126,37 @@ const GuardarPuntoCuenta = () => {
 
     if (!isValid) return;
 
-    alert("Enviando");
+    /* console.log(
+      titulo,
+      tipoDocumento,
+      status,
+      fechaCreacion,
+      archivo,
+      descripcion
+    ); */
+
+    try {
+      const guardar = await axios.post(
+        `${url}documentos`,
+        {
+          str_titulo: titulo,
+          tipo_id: tipoDocumento,
+          estatus_id: status,
+          str_ruta_archivo: "/var/www/html", //archivo,
+          str_descripcion: descripcion,
+        },
+        {
+          headers,
+        }
+      );
+
+      console.log(guardar.request.statusText);
+    } catch (error) {
+      console.log(
+        "Error al guardar documento:",
+        error.response?.data || error.message
+      );
+    }
   };
 
   return (
@@ -156,7 +213,7 @@ const GuardarPuntoCuenta = () => {
                 variant="outlined"
                 //autoFocus
                 required
-                fullWidth                
+                fullWidth
                 onChange={(e) => setTitulo(e.target.value)}
               />
             </FormControl>
@@ -173,8 +230,8 @@ const GuardarPuntoCuenta = () => {
                   <em>Seleccione</em>
                 </MenuItem>
                 {documentos.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.value}
+                  <MenuItem key={option.id} value={option.id}>
+                    {option.str_nombre}
                   </MenuItem>
                 ))}
               </Select>
@@ -193,8 +250,8 @@ const GuardarPuntoCuenta = () => {
                   <em>Seleccione</em>
                 </MenuItem>
                 {estatus.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.value}
+                  <MenuItem key={option.id} value={option.id}>
+                    {option.str_nombre}
                   </MenuItem>
                 ))}
               </Select>
