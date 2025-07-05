@@ -10,6 +10,7 @@ const pool = require("../db");
 const autenticarToken = require("../middlewares/autenticarToken"); // Asegúrate de que no use desestructuración
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const upload = require("../middlewares/multerConfig");
 
 // Uso del middleware para proteger todas las rutas
 router.use(autenticarToken);
@@ -116,28 +117,29 @@ router.get("/datos_maestro", async (req, res) => {
 });
 
 // Guardar un nuevo documento
-router.post("/documentos", async (req, res) => {
+router.post("/documentos/upload", upload.single("archivo"), async (req, res) => {
   try {
-    const {
-      str_titulo,
-      tipo_id,
-      estatus_id,
-      str_ruta_archivo,
-      str_descripcion,
-    } = req.body;
+    const { str_titulo, tipo_id, estatus_id, str_descripcion } = req.body;
+    const archivo = req.file;
+
+    if (!archivo) {
+      return res.status(400).send("Archivo inválido o no enviado");
+    }
+
+    const rutaRelativa = `/uploads/${archivo.filename}`;
 
     const result = await pool.query(
       `INSERT INTO "puntoCuenta".documentos 
         (str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion) 
        VALUES ($1, $2, $3, $4, $5) 
        RETURNING *`,
-      [str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion]
+      [str_titulo, tipo_id, estatus_id, rutaRelativa, str_descripcion]
     );
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
-    console.error("Error al guardar documento:", err.message);
-    res.status(500).send("Error en el servidor al guardar el documento");
+    console.error("Error al subir documento:", err.message);
+    res.status(500).send("Error en el servidor al subir el documento");
   }
 });
 

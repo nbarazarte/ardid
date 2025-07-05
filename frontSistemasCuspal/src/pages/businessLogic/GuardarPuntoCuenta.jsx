@@ -16,7 +16,8 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import Stack from "@mui/material/Stack";
 import Lottie from "lottie-react";
 import ErrorForm from "../../assets/LottieFiles/Animation - 1751622035697.json";
-
+import SuccessForm from "../../assets/LottieFiles/Animation - 1751743150975.json";
+import FileUploaded from "../../assets/LottieFiles/Animation - 1751744696926.json";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import FormLabel from "@mui/material/FormLabel";
@@ -34,6 +35,7 @@ const VisuallyHiddenInput = styled("input")({
 });
 
 const GuardarPuntoCuenta = () => {
+  const navigate = useNavigate();
   const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
   const url = direccion;
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
@@ -49,6 +51,9 @@ const GuardarPuntoCuenta = () => {
   const [archivo, setArchivo] = useState(false);
   const [formErrors, setFormErrors] = useState(false);
   const [mensajesError, setMensajesError] = useState([]);
+
+  const [formSuccess, setFormSuccess] = useState(false);
+  const [formSuccessMessage, setFormSuccessMessage] = useState();
 
   useEffect(() => {
     const fetchdatosMaestro = async () => {
@@ -136,21 +141,23 @@ const GuardarPuntoCuenta = () => {
     ); */
 
     try {
-      const guardar = await axios.post(
-        `${url}documentos`,
-        {
-          str_titulo: titulo,
-          tipo_id: tipoDocumento,
-          estatus_id: status,
-          str_ruta_archivo: "/var/www/html", //archivo,
-          str_descripcion: descripcion,
-        },
-        {
-          headers,
-        }
-      );
+      const formData = new FormData();
+      formData.append("archivo", archivo[0]); // archivo[0] es el File
+      formData.append("str_titulo", titulo);
+      formData.append("tipo_id", tipoDocumento);
+      formData.append("estatus_id", status);
+      formData.append("str_descripcion", descripcion);
 
-      console.log(guardar.request.statusText);
+      const guardar = await axios.post(`${url}documentos/upload`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${tokenApi}`,
+        },
+      });
+
+      //console.log("Documento guardado:", guardar.data);
+      setFormSuccess(true);
+      setFormSuccessMessage("Documento guardado con éxito");
     } catch (error) {
       console.log(
         "Error al guardar documento:",
@@ -183,7 +190,7 @@ const GuardarPuntoCuenta = () => {
               <div className="flex flex-row gap-2">
                 <Lottie
                   animationData={ErrorForm}
-                  loop={false}
+                  loop={true}
                   style={{ width: "2%", height: "2%" }}
                 />
                 <p className="text-base font-extralight text-red-500">
@@ -198,119 +205,171 @@ const GuardarPuntoCuenta = () => {
               </ul>
             </>
           )}
-
-          <p className="text-base text-left mb-6 font-semibold">
-            Guardar Documento
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <FormControl variant="outlined" sx={{ m: 1, minWidth: 120 }}>
-              <TextField
-                id="titulo"
-                name="titulo"
-                label="Título del documento"
-                defaultValue=""
-                variant="outlined"
-                //autoFocus
-                required
-                fullWidth
-                onChange={(e) => setTitulo(e.target.value)}
-              />
-            </FormControl>
-            <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
-              <InputLabel id="tipo-label">Tipo de documento</InputLabel>
-              <Select
-                labelId="tipo-label"
-                id="tipo"
-                name="tipo"
-                value={tipoDocumento}
-                onChange={handleChangeTipoDocumento}
-              >
-                <MenuItem value="">
-                  <em>Seleccione</em>
-                </MenuItem>
-                {documentos.map((option) => (
-                  <MenuItem key={option.id} value={option.id}>
-                    {option.str_nombre}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
-            <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
-              <InputLabel id="tipo-label">Estatus del documento</InputLabel>
-              <Select
-                labelId="tipo-label"
-                id="estatus"
-                name="estatus"
-                value={status}
-                onChange={handleChangeEstatus}
-              >
-                <MenuItem value="">
-                  <em>Seleccione</em>
-                </MenuItem>
-                {estatus.map((option) => (
-                  <MenuItem key={option.id} value={option.id}>
-                    {option.str_nombre}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DemoContainer components={["DatePicker"]}>
-                <DatePicker
-                  required
-                  id="fechaCreacion"
-                  name="fechaCreacion"
-                  label="Fecha de Creación"
-                  onChange={(newValue) =>
-                    setFechaCreacion(newValue?.format("YYYY-MM-DD"))
-                  }
+          {formSuccess && (
+            <div className="flex flex-col justify-center items-center gap-3">
+              <div className="flex flex-row gap-2 justify-center">
+                <Lottie
+                  animationData={SuccessForm}
+                  loop={true}
+                  style={{ width: "4%", height: "4%" }}
                 />
-              </DemoContainer>
-            </LocalizationProvider>
+                <p className="text-2xl font-extralight text-green-500">
+                  {formSuccessMessage}
+                </p>
+              </div>
 
-            <Button
-              component="label"
-              role={undefined}
-              variant="contained"
-              tabIndex={-1}
-              startIcon={<CloudUploadIcon />}
-            >
-              Seleccione un archivo
-              <VisuallyHiddenInput
-                required
-                id="archivo"
-                name="archivo"
-                type="file"
-                onChange={(e) => setArchivo(e.target.files)}
-                multiple
+              <Lottie
+                animationData={FileUploaded}
+                loop={true}
+                style={{ width: "20%", height: "20%" }}
               />
-            </Button>
 
-            {/* Centrado del Textarea */}
-            <div className="md:col-span-3 flex justify-center">
-              <TextareaAutosize
-                required
-                id="descripcion"
-                name="descripcion"
-                maxRows={6}
-                aria-label="maximum height"
-                placeholder="Descripción del documento"
-                defaultValue=""
-                //style={{ width: 600 }}
-                className="border p-2 rounded w-full"
-                onChange={(e) => setDescripcion(e.target.value)}
-              />
+              <Button
+                type="button"
+                variant="contained"
+                onClick={() => (window.location.href = "/guardar")}
+                className="w-60"
+              >
+                Cargar otro documento
+              </Button>
             </div>
-          </div>
+          )}
 
-          <Stack spacing={2} direction="row" className="justify-center pt-6">
-            <Button type="submit" variant="contained">
-              Guardar
-            </Button>
-          </Stack>
+          {!formSuccess && (
+            <>
+              <p className="text-base text-left mb-6 font-semibold">
+                Guardar Documento
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormControl variant="outlined" sx={{ m: 1, minWidth: 120 }}>
+                  <TextField
+                    id="titulo"
+                    name="titulo"
+                    label="Título del documento"
+                    defaultValue=""
+                    variant="outlined"
+                    //autoFocus
+                    required
+                    fullWidth
+                    onChange={(e) => setTitulo(e.target.value)}
+                  />
+                </FormControl>
+                <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
+                  <InputLabel id="tipo-label">Tipo de documento</InputLabel>
+                  <Select
+                    labelId="tipo-label"
+                    id="tipo"
+                    name="tipo"
+                    value={tipoDocumento}
+                    onChange={handleChangeTipoDocumento}
+                  >
+                    <MenuItem value="">
+                      <em>Seleccione</em>
+                    </MenuItem>
+                    {documentos.map((option) => (
+                      <MenuItem key={option.id} value={option.id}>
+                        {option.str_nombre}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+
+                <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
+                  <InputLabel id="tipo-label">Estatus del documento</InputLabel>
+                  <Select
+                    labelId="tipo-label"
+                    id="estatus"
+                    name="estatus"
+                    value={status}
+                    onChange={handleChangeEstatus}
+                  >
+                    <MenuItem value="">
+                      <em>Seleccione</em>
+                    </MenuItem>
+                    {estatus.map((option) => (
+                      <MenuItem key={option.id} value={option.id}>
+                        {option.str_nombre}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DemoContainer components={["DatePicker"]}>
+                    <DatePicker
+                      required
+                      id="fechaCreacion"
+                      name="fechaCreacion"
+                      label="Fecha de Creación"
+                      onChange={(newValue) =>
+                        setFechaCreacion(newValue?.format("YYYY-MM-DD"))
+                      }
+                    />
+                  </DemoContainer>
+                </LocalizationProvider>
+
+                <Button
+                  component="label"
+                  role={undefined}
+                  variant="contained"
+                  tabIndex={-1}
+                  startIcon={<CloudUploadIcon />}
+                >
+                  Seleccione un archivo
+                  <VisuallyHiddenInput
+                    required
+                    id="archivo"
+                    name="archivo"
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    onChange={(e) => {
+                      const file = e.target.files[0];
+                      const tiposPermitidos = [
+                        "application/pdf",
+                        "image/jpeg",
+                        "image/png",
+                      ];
+                      if (file && !tiposPermitidos.includes(file.type)) {
+                        alert(
+                          "Tipo de archivo no permitido. Solo PDF, JPG o PNG."
+                        );
+                        return;
+                      }
+                      setArchivo(e.target.files);
+                    }}
+                    multiple
+                  />
+                </Button>
+
+                {/* Centrado del Textarea */}
+                <div className="md:col-span-3 flex justify-center">
+                  <TextareaAutosize
+                    required
+                    id="descripcion"
+                    name="descripcion"
+                    maxRows={6}
+                    aria-label="maximum height"
+                    placeholder="Descripción del documento"
+                    defaultValue=""
+                    //style={{ width: 600 }}
+                    className="border p-2 rounded w-full"
+                    onChange={(e) => setDescripcion(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <Stack
+                spacing={2}
+                direction="row"
+                className="justify-center pt-6"
+              >
+                <Button type="submit" variant="contained">
+                  Guardar
+                </Button>
+              </Stack>
+            </>
+          )}
         </div>
       </Box>
     </>
