@@ -1,12 +1,10 @@
 import { useState } from "react";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
-
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
-
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -21,6 +19,7 @@ import ErrorForm from "../../assets/LottieFiles/Animation - 1751622035697.json";
 
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import FormLabel from "@mui/material/FormLabel";
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -108,7 +107,15 @@ const GuardarPuntoCuenta = () => {
       <Box
         component="form"
         onSubmit={handleSubmit}
-        sx={{ "& .MuiTextField-root": { m: 1, width: "25ch" } }}
+        //sx={{ "& .MuiTextField-root": { m: 1, width: "25ch" } }}
+        sx={{ "& .MuiTextField-root": { m: 1, width: "100%" } }}
+        /* sx={{
+                display: "flex",
+                flexDirection: "column",
+                width: "100%",
+                gap: 2,
+              }} */
+
         noValidate
         autoComplete="off"
         className="w-full flex justify-center items-center bg-transparent"
@@ -140,16 +147,19 @@ const GuardarPuntoCuenta = () => {
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <TextField
-              id="titulo"
-              name="titulo"
-              label="Título del documento"
-              defaultValue=""
-              variant="filled"
-              fullWidth
-              onChange={(e) => setTitulo(e.target.value)}
-            />
-
+            <FormControl variant="outlined" sx={{ m: 1, minWidth: 120 }}>
+              <TextField
+                id="titulo"
+                name="titulo"
+                label="Título del documento"
+                defaultValue=""
+                variant="outlined"
+                //autoFocus
+                required
+                fullWidth                
+                onChange={(e) => setTitulo(e.target.value)}
+              />
+            </FormControl>
             <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
               <InputLabel id="tipo-label">Tipo de documento</InputLabel>
               <Select

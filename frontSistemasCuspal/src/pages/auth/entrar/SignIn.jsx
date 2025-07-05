@@ -4,10 +4,8 @@ import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import CssBaseline from "@mui/material/CssBaseline";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import Divider from "@mui/material/Divider";
 import FormLabel from "@mui/material/FormLabel";
 import FormControl from "@mui/material/FormControl";
-import Link from "@mui/material/Link";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import Stack from "@mui/material/Stack";
@@ -16,13 +14,13 @@ import { styled } from "@mui/material/styles";
 import ForgotPassword from "./components/ForgotPassword";
 import AppTheme from "../../shared-theme/AppTheme";
 import ColorModeSelect from "../../shared-theme/ColorModeSelect";
-import { SitemarkIcon } from "./components/CustomIcons";
-
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Logo from "../../../components/Logo";
 import TituloApp from "../../../components/TituloApp";
 import ImagenFondo from "../../../assets/images/fondo-cuspal.png";
+import Lottie from "lottie-react";
+import ErrorForm from "../../../assets/LottieFiles/Animation - 1751622035697.json";
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: "flex",
@@ -127,14 +125,27 @@ const SignIn = (props) => {
         { email, password },
         { headers }
       );
+
       localStorage.setItem("userId", response.data.id);
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("userName", response.data.username);
       localStorage.setItem("userEmail", response.data.email);
       //navigate("/inicio");
+
       window.location.href = "/inicio";
     } catch (err) {
-      console.log(err);
+      //console.log(err);
+
+      if (err.response) {
+        // El servidor respondió con un status fuera del rango 2xx
+        setError(err.response.data); // Muestra el mensaje como "Usuario no encontrado" o "Contraseña incorrecta"
+      } else if (err.request) {
+        // La petición fue hecha pero no hubo respuesta
+        setError("No se pudo conectar con el servidor");
+      } else {
+        // Otro tipo de error
+        setError("Error inesperado");
+      }
     }
   };
 
@@ -172,6 +183,19 @@ const SignIn = (props) => {
                 gap: 2,
               }}
             >
+              {error && (
+                <div className="flex flex-row items-center gap-2">
+                  <Lottie
+                    animationData={ErrorForm}
+                    loop={false}
+                    style={{ width: "24px", height: "24px" }}
+                  />
+                  <p className="text-base font-extralight text-red-500">
+                    {error}
+                  </p>
+                </div>
+              )}
+
               <FormControl>
                 <FormLabel htmlFor="email">Correo Electrónico</FormLabel>
                 <TextField
