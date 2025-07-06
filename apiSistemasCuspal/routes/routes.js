@@ -11,8 +11,30 @@ const autenticarToken = require("../middlewares/autenticarToken"); // Asegúrate
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const upload = require("../middlewares/multerConfig");
+const fs = require("fs");
+const path = require("path");
 
-// Uso del middleware para proteger todas las rutas
+//########################## ESTA RUTA ES PUBLICA ##########################
+// Ruta para descargar un archivo por nombre
+router.get("/descargar/:nombre", (req, res) => {
+  const nombre = req.params.nombre;
+  const ruta = path.join("/var/www/uploads", nombre);
+
+  // Verifica que el archivo exista
+  if (!fs.existsSync(ruta)) {
+    return res.status(404).send("Archivo no encontrado");
+  }
+
+  res.download(ruta, nombre, (err) => {
+    if (err) {
+      console.error("Error al descargar:", err.message);
+      res.status(500).send("Error al descargar el archivo");
+    }
+  });
+});
+//##########################################################################
+
+// Uso del middleware para proteger todas las rutas (A PARTIR DE AQUI SON PRIVADAS)
 router.use(autenticarToken);
 
 // Registro de nuevo usuario
@@ -117,29 +139,47 @@ router.get("/datos_maestro", async (req, res) => {
 });
 
 // Guardar un nuevo documento
-router.post("/documentos/upload", upload.single("archivo"), async (req, res) => {
-  try {
-    const { str_titulo, tipo_id, estatus_id, str_descripcion } = req.body;
-    const archivo = req.file;
+router.post(
+  "/documentos/upload",
+  upload.single("archivo"),
+  async (req, res) => {
+    try {
+      const { str_titulo, tipo_id, estatus_id, str_descripcion } = req.body;
+      const archivo = req.file;
 
-    if (!archivo) {
-      return res.status(400).send("Archivo inválido o no enviado");
-    }
+      if (!archivo) {
+        return res.status(400).send("Archivo inválido o no enviado");
+      }
 
-    const rutaRelativa = `/uploads/${archivo.filename}`;
+      const rutaRelativa = `/var/www/uploads/${archivo.filename}`;
 
-    const result = await pool.query(
-      `INSERT INTO "puntoCuenta".documentos 
+      const result = await pool.query(
+        `INSERT INTO "puntoCuenta".documentos 
         (str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion) 
        VALUES ($1, $2, $3, $4, $5) 
        RETURNING *`,
-      [str_titulo, tipo_id, estatus_id, rutaRelativa, str_descripcion]
+        [str_titulo, tipo_id, estatus_id, rutaRelativa, str_descripcion]
+      );
+
+      res.status(201).json(result.rows[0]);
+    } catch (err) {
+      console.error("Error al subir documento:", err.message);
+      res.status(500).send("Error en el servidor al subir el documento");
+    }
+  }
+);
+
+// Obtener todos los documentos
+router.get("/documentos", async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, titulo, tipo, estatus, ubicacion, descripcion FROM "puntoCuenta".view_documentos'
     );
 
-    res.status(201).json(result.rows[0]);
+    res.json(result.rows);
   } catch (err) {
-    console.error("Error al subir documento:", err.message);
-    res.status(500).send("Error en el servidor al subir el documento");
+    console.error(err.message);
+    res.status(500).send("Error en el servidor");
   }
 });
 

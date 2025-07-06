@@ -56,7 +56,7 @@ const GuardarPuntoCuenta = () => {
   const [formSuccessMessage, setFormSuccessMessage] = useState();
 
   useEffect(() => {
-    const fetchdatosMaestro = async () => {
+    const fetchDatosMaestro = async () => {
       try {
         const tipo_documento = await axios.get(`${url}datos_maestro`, {
           headers,
@@ -79,7 +79,7 @@ const GuardarPuntoCuenta = () => {
       }
     };
 
-    fetchdatosMaestro();
+    fetchDatosMaestro();
   }, []);
 
   const handleChangeTipoDocumento = (event) => {
@@ -230,7 +230,7 @@ const GuardarPuntoCuenta = () => {
                 onClick={() => (window.location.href = "/guardar")}
                 className="w-60"
               >
-                Cargar otro documento
+                Guardar otro documento
               </Button>
             </div>
           )}

@@ -7,10 +7,21 @@ const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, "/var/www/uploads");
   },
-  filename: function (req, file, cb) {
+  //Esto pone nombres Ramdon a los archivos al subirlos
+  /* filename: function (req, file, cb) {
     const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
     const ext = path.extname(file.originalname);
     cb(null, file.fieldname + "-" + uniqueSuffix + ext);
+  }, */
+
+  //Esto pone una marca de tiempo a los nombres de los archivos al subirlos
+  filename: function (req, file, cb) {
+    const timestamp = Date.now();
+    const originalName = file.originalname.replace(/\s+/g, "_"); // opcional: limpia espacios
+    cb(null, `${timestamp}-${originalName}`);
+
+    //Esto dejaria el nombre tal cual como fue subido pero si dos usuarios suben un archivo con el mismo nombre sera sobreescrito
+    //cb(null, file.originalname);
   },
 });
 
