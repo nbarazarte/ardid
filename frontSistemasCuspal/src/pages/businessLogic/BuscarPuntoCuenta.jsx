@@ -4,8 +4,12 @@ import { DataGrid } from "@mui/x-data-grid";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import Lottie from "lottie-react";
-import FileUploaded from "../../assets/LottieFiles/Animation - 1751744696926.json";
-
+import FileUploadedActa from "../../assets/LottieFiles/Animation - 1751744696926.json";
+import FileUploadedPunto from "../../assets/LottieFiles/Animation - 1751814764705.json";
+import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
+import PreviewIcon from "@mui/icons-material/Preview";
+import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
+import Tooltip from "@mui/material/Tooltip";
 import { Modal, Typography, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
@@ -45,22 +49,53 @@ const BuscarPuntoCuenta = () => {
     },
     {
       field: "tipo",
-      headerName: "Tipo de Documento",
+      headerName: "Tipo",
       width: 200,
       editable: true,
+      renderCell: (params) => {
+        return (
+          <div className="flex flex-col gap-1 items-center justify-center">
+            <div className="flex flex-row gap-2 items-center justify-center">
+              <Lottie
+                animationData={
+                  params.value.includes("Acta")
+                    ? FileUploadedActa
+                    : FileUploadedPunto
+                }
+                loop={true}
+                style={{ width: "40px", height: "40px" }}
+              />
+              {params.value}
+            </div>
+          </div>
+        );
+      },
     },
     {
       field: "estatus",
-      headerName: "Estatus del Documento",
+      headerName: "Estatus",
       //type: "number",
       width: 200,
       editable: true,
     },
     {
       field: "descripcion",
-      headerName: "Descripción del documento",
+      headerName: "Descripción",
       sortable: false,
-      width: 524,
+      width: 322,
+    },
+    {
+      field: "fecha_documento",
+      headerName: "Fecha",
+      sortable: false,
+      width: 200,
+      renderCell: (params) => {
+        const rawDate = params.value;
+        if (!rawDate) return "";
+
+        const [year, month, day] = rawDate.split("-");
+        return `${day}-${month}-${year}`;
+      },
     },
     {
       field: "ubicacion",
@@ -79,29 +114,40 @@ const BuscarPuntoCuenta = () => {
 
         return (
           <div className="flex flex-col gap-1 items-center justify-center">
-            <div className="flex flex-row gap-2 items-center justify-center">
-              <Lottie
-                animationData={FileUploaded}
-                loop={true}
-                style={{ width: "30px", height: "30px" }}
-              />
+            <div className="flex flex-row gap-2 items-center justify-center mt-2">
+              <div className="flex flex-row gap-2">
+                <Tooltip title="Ver" arrow>
+                  <button
+                    onClick={() => handleOpen(previewUrl)}
+                    className="text-blue-500 hover:underline"
+                  >
+                    <PreviewIcon fontSize="small" />
+                  </button>
+                </Tooltip>
 
-              <div className="flex flex-col gap-2">
-                <button
-                  onClick={() => handleOpen(previewUrl)}
-                  className="flex flex-row gap-2 items-center text-blue-500 hover:underline"
-                >
-                  <span className="text-xs font-light">Visualizar</span>
-                </button>
-                <a
-                  href={downloadUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download={fileName}
-                  className="flex flex-row gap-2 items-center text-green-600 hover:underline"
-                >
-                  <span className="text-xs font-light">Descargar</span>
-                </a>
+                <Tooltip title="Descargar" arrow>
+                  <a
+                    href={downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download={fileName}
+                    className="text-green-600 hover:underline"
+                  >
+                    <CloudDownloadIcon fontSize="small" />
+                  </a>
+                </Tooltip>
+
+                <Tooltip title="Eliminar" arrow>
+                  <a
+                    href={downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download={fileName}
+                    className="text-red-600 hover:underline"
+                  >
+                    <DeleteForeverIcon fontSize="small" />
+                  </a>
+                </Tooltip>
               </div>
             </div>
           </div>

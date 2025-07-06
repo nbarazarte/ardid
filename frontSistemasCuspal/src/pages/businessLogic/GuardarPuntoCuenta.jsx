@@ -18,6 +18,7 @@ import Lottie from "lottie-react";
 import ErrorForm from "../../assets/LottieFiles/Animation - 1751622035697.json";
 import SuccessForm from "../../assets/LottieFiles/Animation - 1751743150975.json";
 import FileUploaded from "../../assets/LottieFiles/Animation - 1751744696926.json";
+import FileTransfer from "../../assets/LottieFiles/Animation - 1751809722641.json";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import FormLabel from "@mui/material/FormLabel";
@@ -54,6 +55,7 @@ const GuardarPuntoCuenta = () => {
 
   const [formSuccess, setFormSuccess] = useState(false);
   const [formSuccessMessage, setFormSuccessMessage] = useState();
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchDatosMaestro = async () => {
@@ -131,31 +133,31 @@ const GuardarPuntoCuenta = () => {
 
     if (!isValid) return;
 
-    /* console.log(
-      titulo,
-      tipoDocumento,
-      status,
-      fechaCreacion,
-      archivo,
-      descripcion
-    ); */
-
     try {
+      setIsLoading(true); // Inicia el loading
+
       const formData = new FormData();
-      formData.append("archivo", archivo[0]); // archivo[0] es el File
+      formData.append("archivo", archivo[0]);
       formData.append("str_titulo", titulo);
       formData.append("tipo_id", tipoDocumento);
       formData.append("estatus_id", status);
       formData.append("str_descripcion", descripcion);
+      formData.append("fecha_documento", fechaCreacion);
 
-      const guardar = await axios.post(`${url}documentos/upload`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${tokenApi}`,
-        },
-      });
+      // Crea una promesa que se resuelve en 5 segundos
+      const delay = new Promise((resolve) => setTimeout(resolve, 3000));
 
-      //console.log("Documento guardado:", guardar.data);
+      // Ejecuta ambas promesas en paralelo
+      const [guardar] = await Promise.all([
+        axios.post(`${url}documentos/upload`, formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            Authorization: `Bearer ${tokenApi}`,
+          },
+        }),
+        delay,
+      ]);
+
       setFormSuccess(true);
       setFormSuccessMessage("Documento guardado con éxito");
     } catch (error) {
@@ -163,6 +165,8 @@ const GuardarPuntoCuenta = () => {
         "Error al guardar documento:",
         error.response?.data || error.message
       );
+    } finally {
+      setIsLoading(false); // Finaliza el loading
     }
   };
 
@@ -205,6 +209,20 @@ const GuardarPuntoCuenta = () => {
               </ul>
             </>
           )}
+
+          {isLoading && (
+            <div className="flex flex-col items-center justify-center">
+              <Lottie
+                animationData={FileTransfer}
+                loop={true}
+                style={{ width: 460 }}
+              />
+              <p className="text-2xl text-gray-500 mt-0">
+                Transfiriendo documento...
+              </p>
+            </div>
+          )}
+
           {formSuccess && (
             <div className="flex flex-col justify-center items-center gap-3">
               <div className="flex flex-row gap-2 justify-center">
@@ -235,7 +253,7 @@ const GuardarPuntoCuenta = () => {
             </div>
           )}
 
-          {!formSuccess && (
+          {!formSuccess && !isLoading && (
             <>
               <p className="text-base text-left mb-6 font-semibold">
                 Guardar Documento

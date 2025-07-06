@@ -7,8 +7,8 @@ import ListItemText from "@mui/material/ListItemText";
 import Stack from "@mui/material/Stack";
 import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import AnalyticsRoundedIcon from "@mui/icons-material/AnalyticsRounded";
-import SaveIcon from '@mui/icons-material/Save';
-import PlagiarismIcon from '@mui/icons-material/Plagiarism';
+import SaveIcon from "@mui/icons-material/Save";
+import PlagiarismIcon from "@mui/icons-material/Plagiarism";
 import { useNavigate } from "react-router-dom";
 
 const mainListItems = [
@@ -24,7 +24,8 @@ export default function MenuContent() {
       <List dense>
         {mainListItems.map((item, index) => (
           <ListItem key={index} disablePadding sx={{ display: "block" }}>
-            <ListItemButton  onClick={() => navigate(item.ruta)}>{/* selected={index === 0} */}
+            <ListItemButton onClick={() => (window.location.href = item.ruta)}>
+              {/* selected={index === 0} */}
               <ListItemIcon>{item.icon}</ListItemIcon>
               <ListItemText primary={item.text} />
             </ListItemButton>
