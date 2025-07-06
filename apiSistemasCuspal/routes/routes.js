@@ -32,6 +32,7 @@ router.get("/descargar/:nombre", (req, res) => {
     }
   });
 });
+
 //##########################################################################
 
 // Uso del middleware para proteger todas las rutas (A PARTIR DE AQUI SON PRIVADAS)
