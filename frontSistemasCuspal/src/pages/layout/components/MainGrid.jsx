@@ -9,6 +9,7 @@ import { useLocation } from "react-router-dom";
 import Inicio from "../../businessLogic/Inicio";
 import GuardarPuntoCuenta from "../../businessLogic/GuardarPuntoCuenta";
 import BuscarPuntoCuenta from "../../businessLogic/BuscarPuntoCuenta";
+import EliminarPuntoCuenta from "../../businessLogic/EliminarPuntoCuenta";
 
 export default function MainGrid() {
   const location = useLocation();
@@ -35,6 +36,7 @@ export default function MainGrid() {
         {location.pathname == "/inicio" && <Inicio />}
         {location.pathname == "/guardar" && <GuardarPuntoCuenta />}
         {location.pathname == "/buscar" && <BuscarPuntoCuenta />}
+        {location.pathname == "/eliminar" && <EliminarPuntoCuenta />}
       </Grid>
 
       <Copyright sx={{ my: 4 }} />

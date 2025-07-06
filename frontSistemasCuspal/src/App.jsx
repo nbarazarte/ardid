@@ -56,7 +56,11 @@ function App() {
           <Route
             path="/buscar"
             element={token ? <Layout /> : <Navigate to="/" />}
-          />          
+          />
+          <Route
+            path="/eliminar"
+            element={token ? <Layout /> : <Navigate to="/" />}
+          />
         </Routes>
       </div>
     </Router>

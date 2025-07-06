@@ -16,7 +16,7 @@ export default function Copyright(props) {
       ]}
     >
       {/* {'Copyright © '} */}
-      <p className="text-xs">
+      <p className="text-xs pt-10">
         GCIA. General de Tecnología de la Información y Comunicaciones <br />{" "}
         GCIA. de Desarrollo de Proyectos Tecnologicos
       </p>

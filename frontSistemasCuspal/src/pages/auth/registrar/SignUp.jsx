@@ -16,6 +16,8 @@ import axios from "axios";
 import Logo from "../../../components/Logo";
 import TituloApp from "../../../components/TituloApp";
 import ImagenFondo from "../../../assets/images/fondo-cuspal.png";
+import { useDispatch } from "react-redux";
+import { setUsuarioId } from "../../../store/plantillaSlice";
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: "flex",
@@ -61,6 +63,7 @@ const SignUpContainer = styled(Stack)(({ theme }) => ({
 
 export default function SignUp(props) {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [emailError, setEmailError] = useState(false);
   const [emailErrorMessage, setEmailErrorMessage] = useState("");
   const [passwordError, setPasswordError] = useState(false);
@@ -97,7 +100,9 @@ export default function SignUp(props) {
 
     if (!password.value || password.value.length < 6) {
       setPasswordError(true);
-      setPasswordErrorMessage("La contraseña debe tener al menos 6 caracteres.");
+      setPasswordErrorMessage(
+        "La contraseña debe tener al menos 6 caracteres."
+      );
       isValid = false;
     } else {
       setPasswordError(false);
@@ -129,6 +134,7 @@ export default function SignUp(props) {
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("userName", response.data.username);
       localStorage.setItem("userEmail", response.data.email);
+      dispatch(setUsuarioId(response.data.id));
       //navigate("/inicio");
       window.location.href = "/inicio";
     } catch (err) {

@@ -21,6 +21,8 @@ import TituloApp from "../../../components/TituloApp";
 import ImagenFondo from "../../../assets/images/fondo-cuspal.png";
 import Lottie from "lottie-react";
 import ErrorForm from "../../../assets/LottieFiles/Animation - 1751622035697.json";
+import { useDispatch } from "react-redux";
+import { setUsuarioId } from "../../../store/plantillaSlice";
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: "flex",
@@ -67,6 +69,7 @@ const SignInContainer = styled(Stack)(({ theme }) => ({
 
 const SignIn = (props) => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
   const url = direccion;
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
@@ -130,8 +133,8 @@ const SignIn = (props) => {
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("userName", response.data.username);
       localStorage.setItem("userEmail", response.data.email);
+      dispatch(setUsuarioId(response.data.id));
       //navigate("/inicio");
-
       window.location.href = "/inicio";
     } catch (err) {
       //console.log(err);

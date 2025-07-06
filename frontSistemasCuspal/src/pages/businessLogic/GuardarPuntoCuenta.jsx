@@ -22,6 +22,7 @@ import FileTransfer from "../../assets/LottieFiles/Animation - 1751809722641.jso
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import FormLabel from "@mui/material/FormLabel";
+import { useSelector } from "react-redux";
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -56,6 +57,12 @@ const GuardarPuntoCuenta = () => {
   const [formSuccess, setFormSuccess] = useState(false);
   const [formSuccessMessage, setFormSuccessMessage] = useState();
   const [isLoading, setIsLoading] = useState(false);
+
+  // Seleccionar estados desde Redux
+  const usuarioId = useSelector((state) => state.plantilla.usuarioId);
+
+  const state = useSelector((state) => state);
+  console.log("Estado completo:", state);
 
   useEffect(() => {
     const fetchDatosMaestro = async () => {
@@ -143,6 +150,7 @@ const GuardarPuntoCuenta = () => {
       formData.append("estatus_id", status);
       formData.append("str_descripcion", descripcion);
       formData.append("fecha_documento", fechaCreacion);
+      formData.append("usuario_id", usuarioId);
 
       // Crea una promesa que se resuelve en 5 segundos
       const delay = new Promise((resolve) => setTimeout(resolve, 3000));
@@ -256,7 +264,7 @@ const GuardarPuntoCuenta = () => {
           {!formSuccess && !isLoading && (
             <>
               <p className="text-base text-left mb-6 font-semibold">
-                Guardar Documento
+                Datos del documento
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

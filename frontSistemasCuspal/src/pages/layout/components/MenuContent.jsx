@@ -9,12 +9,14 @@ import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import AnalyticsRoundedIcon from "@mui/icons-material/AnalyticsRounded";
 import SaveIcon from "@mui/icons-material/Save";
 import PlagiarismIcon from "@mui/icons-material/Plagiarism";
+import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import { useNavigate } from "react-router-dom";
 
 const mainListItems = [
   { text: "Inicio", icon: <HomeRoundedIcon />, ruta: "/inicio" },
   { text: "Guardar", icon: <SaveIcon />, ruta: "/guardar" },
   { text: "Buscar", icon: <PlagiarismIcon />, ruta: "/buscar" },
+  { text: "Eliminar", icon: <DeleteForeverIcon />, ruta: "/eliminar" },
 ];
 
 export default function MenuContent() {
@@ -24,7 +26,8 @@ export default function MenuContent() {
       <List dense>
         {mainListItems.map((item, index) => (
           <ListItem key={index} disablePadding sx={{ display: "block" }}>
-            <ListItemButton onClick={() => (window.location.href = item.ruta)}>
+            <ListItemButton onClick={() => navigate(item.ruta)}>
+              {/* () => (window.location.href = item.ruta) */}
               {/* selected={index === 0} */}
               <ListItemIcon>{item.icon}</ListItemIcon>
               <ListItemText primary={item.text} />

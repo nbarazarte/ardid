@@ -145,7 +145,7 @@ router.post(
   upload.single("archivo"),
   async (req, res) => {
     try {
-      const { str_titulo, tipo_id, estatus_id, str_descripcion, fecha_documento } = req.body;
+      const { str_titulo, tipo_id, estatus_id, str_descripcion, fecha_documento, usuario_id } = req.body;
       const archivo = req.file;
 
       if (!archivo) {
@@ -156,10 +156,10 @@ router.post(
 
       const result = await pool.query(
         `INSERT INTO "puntoCuenta".documentos 
-        (str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion, fecha_documento) 
-       VALUES ($1, $2, $3, $4, $5, $6) 
+        (str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion, fecha_documento, usuario_id) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7) 
        RETURNING *`,
-        [str_titulo, tipo_id, estatus_id, rutaRelativa, str_descripcion, fecha_documento]
+        [str_titulo, tipo_id, estatus_id, rutaRelativa, str_descripcion, fecha_documento, usuario_id]
       );
 
       res.status(201).json(result.rows[0]);
@@ -174,7 +174,7 @@ router.post(
 router.get("/documentos", async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT id, titulo, tipo, estatus, ubicacion, descripcion, fecha_documento FROM "puntoCuenta".view_documentos'
+      'SELECT id, titulo, tipo, estatus, ubicacion, descripcion, fecha_documento, usuario FROM "puntoCuenta".view_documentos'
     );
 
     res.json(result.rows);

@@ -1,9 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  usuarioId: null,
-  userName: '',
-  userEmail: '',
+  usuarioId: localStorage.getItem("userId") || null,
+  userName: localStorage.getItem("userName") || '',
+  userEmail: localStorage.getItem("userEmail") || '',
 };
 
 export const plantillaSlice = createSlice({

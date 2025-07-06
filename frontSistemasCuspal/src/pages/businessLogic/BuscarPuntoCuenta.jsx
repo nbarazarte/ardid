@@ -44,7 +44,7 @@ const BuscarPuntoCuenta = () => {
     {
       field: "titulo",
       headerName: "Título",
-      width: 300,
+      width: 200,
       editable: true,
     },
     {
@@ -82,7 +82,7 @@ const BuscarPuntoCuenta = () => {
       field: "descripcion",
       headerName: "Descripción",
       sortable: false,
-      width: 322,
+      width: 223,
     },
     {
       field: "fecha_documento",
@@ -96,6 +96,12 @@ const BuscarPuntoCuenta = () => {
         const [year, month, day] = rawDate.split("-");
         return `${day}-${month}-${year}`;
       },
+    },
+    {
+      field: "usuario",
+      headerName: "Subido por",
+      sortable: false,
+      width: 200,
     },
     {
       field: "ubicacion",
@@ -134,18 +140,6 @@ const BuscarPuntoCuenta = () => {
                     className="text-green-600 hover:underline"
                   >
                     <CloudDownloadIcon fontSize="small" />
-                  </a>
-                </Tooltip>
-
-                <Tooltip title="Eliminar" arrow>
-                  <a
-                    href={downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    download={fileName}
-                    className="text-red-600 hover:underline"
-                  >
-                    <DeleteForeverIcon fontSize="small" />
                   </a>
                 </Tooltip>
               </div>
