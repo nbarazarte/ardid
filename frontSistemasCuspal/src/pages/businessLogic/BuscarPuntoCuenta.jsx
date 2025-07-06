@@ -45,20 +45,20 @@ const BuscarPuntoCuenta = () => {
     },
     {
       field: "tipo",
-      headerName: "Tipo",
+      headerName: "Tipo de Documento",
       width: 200,
       editable: true,
     },
     {
       field: "estatus",
-      headerName: "Estatus",
+      headerName: "Estatus del Documento",
       //type: "number",
       width: 200,
       editable: true,
     },
     {
       field: "descripcion",
-      headerName: "Descripción",
+      headerName: "Descripción del documento",
       sortable: false,
       width: 524,
     },
