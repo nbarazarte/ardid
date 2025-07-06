@@ -61,9 +61,6 @@ const GuardarPuntoCuenta = () => {
   // Seleccionar estados desde Redux
   const usuarioId = useSelector((state) => state.plantilla.usuarioId);
 
-  const state = useSelector((state) => state);
-  console.log("Estado completo:", state);
-
   useEffect(() => {
     const fetchDatosMaestro = async () => {
       try {

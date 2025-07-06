@@ -10,7 +10,7 @@ import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import PreviewIcon from "@mui/icons-material/Preview";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import Tooltip from "@mui/material/Tooltip";
-import { Modal, Typography, IconButton } from "@mui/material";
+import { Modal, Typography, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
 const EliminarPuntoCuenta = () => {
@@ -22,13 +22,47 @@ const EliminarPuntoCuenta = () => {
 
   const [documentos, setDocumentos] = useState([]);
 
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [selectedDoc, setSelectedDoc] = useState(null);
+
+  const handleDeleteClick = (doc) => {
+    setSelectedDoc(doc);
+    setOpenDeleteModal(true);
+  };
+
+  const handleCloseDeleteModal = () => {
+    setOpenDeleteModal(false);
+    setSelectedDoc(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await axios.delete(
+        `${import.meta.env.REACT_APP_URL_API_LOCAL}documentos/${
+          selectedDoc.id
+        }`,
+        {
+          headers,
+        }
+      );
+
+      // Aquí puedes actualizar la tabla si usas DataGrid con server-side o refetch
+      setOpenDeleteModal(false);
+      setSelectedDoc(null);
+      handleCloseDeleteModal();
+      window.location.href = "/eliminar";
+    } catch (error) {
+      console.error("Error al eliminar:", error);
+    }
+  };
+
   const style = {
     position: "absolute",
     top: "50%",
     left: "50%",
     transform: "translate(-50%, -50%)",
-    width: "80%",
-    height: "80%",
+    width: "30%",
+    height: "30%",
     bgcolor: "background.paper",
     boxShadow: 24,
     p: 2,
@@ -114,9 +148,6 @@ const EliminarPuntoCuenta = () => {
         const previewUrl = `${
           import.meta.env.REACT_APP_URL_API_LOCAL_VER
         }uploads/${fileName}`;
-        const downloadUrl = `${
-          import.meta.env.REACT_APP_URL_API_LOCAL
-        }descargar/${fileName}`;
 
         return (
           <div className="flex flex-col gap-1 items-center justify-center">
@@ -132,15 +163,12 @@ const EliminarPuntoCuenta = () => {
                 </Tooltip>
 
                 <Tooltip title="Eliminar" arrow>
-                  <a
-                    href={downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    download={fileName}
+                  <button
+                    onClick={() => handleDeleteClick(params.row)}
                     className="text-red-600 hover:underline"
                   >
                     <DeleteForeverIcon fontSize="small" />
-                  </a>
+                  </button>
                 </Tooltip>
               </div>
             </div>
@@ -229,6 +257,42 @@ const EliminarPuntoCuenta = () => {
                 No se puede previsualizar este tipo de archivo.
               </Typography>
             )}
+          </Box>
+        </Box>
+      </Modal>
+
+      <Modal open={openDeleteModal} onClose={handleCloseDeleteModal}>
+        <Box sx={style}>
+          <Box
+            display="flex"
+            justifyContent="space-between"
+            alignItems="center"
+          >
+            <Typography variant="h6">¿Eliminar documento?</Typography>
+            <IconButton onClick={handleCloseDeleteModal}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+
+          <Box mt={2}>
+            <Typography variant="body1">
+              ¿Estás seguro de que deseas eliminar el documento{" "}
+              <strong>{selectedDoc?.titulo || "seleccionado"}</strong>? Esta
+              acción no se puede deshacer.
+            </Typography>
+          </Box>
+
+          <Box mt={4} display="flex" justifyContent="flex-end" gap={2}>
+            <Button onClick={handleCloseDeleteModal} variant="outlined">
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleConfirmDelete}
+              variant="contained"
+              color="error"
+            >
+              Eliminar
+            </Button>
           </Box>
         </Box>
       </Modal>

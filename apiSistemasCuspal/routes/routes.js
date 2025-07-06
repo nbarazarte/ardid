@@ -145,7 +145,14 @@ router.post(
   upload.single("archivo"),
   async (req, res) => {
     try {
-      const { str_titulo, tipo_id, estatus_id, str_descripcion, fecha_documento, usuario_id } = req.body;
+      const {
+        str_titulo,
+        tipo_id,
+        estatus_id,
+        str_descripcion,
+        fecha_documento,
+        usuario_id,
+      } = req.body;
       const archivo = req.file;
 
       if (!archivo) {
@@ -159,7 +166,15 @@ router.post(
         (str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion, fecha_documento, usuario_id) 
        VALUES ($1, $2, $3, $4, $5, $6, $7) 
        RETURNING *`,
-        [str_titulo, tipo_id, estatus_id, rutaRelativa, str_descripcion, fecha_documento, usuario_id]
+        [
+          str_titulo,
+          tipo_id,
+          estatus_id,
+          rutaRelativa,
+          str_descripcion,
+          fecha_documento,
+          usuario_id,
+        ]
       );
 
       res.status(201).json(result.rows[0]);
@@ -181,6 +196,42 @@ router.get("/documentos", async (req, res) => {
   } catch (err) {
     console.error(err.message);
     res.status(500).send("Error en el servidor");
+  }
+});
+
+// Eliminar un documento y su archivo asociado
+router.delete("/documentos/:id", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    // 1. Obtener la ruta del archivo desde la base de datos
+    const result = await pool.query(
+      'SELECT str_ruta_archivo FROM "puntoCuenta".documentos WHERE id = $1',
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).send("Documento no encontrado");
+    }
+
+    const rutaArchivo = result.rows[0].str_ruta_archivo;
+
+    // 2. Eliminar el archivo del sistema de archivos
+    if (fs.existsSync(rutaArchivo)) {
+      fs.unlinkSync(rutaArchivo);
+    } else {
+      console.warn(`Archivo no encontrado en el sistema: ${rutaArchivo}`);
+    }
+
+    // 3. Eliminar el registro de la base de datos
+    await pool.query('DELETE FROM "puntoCuenta".documentos WHERE id = $1', [
+      id,
+    ]);
+
+    res.send("Documento eliminado correctamente");
+  } catch (err) {
+    console.error("Error al eliminar documento:", err.message);
+    res.status(500).send("Error en el servidor al eliminar el documento");
   }
 });
 
