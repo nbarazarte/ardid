@@ -21,7 +21,7 @@ const Inicio = () => {
           />
         </div>
         <p className="text-lg">
-          Guarda, busca y visualiza los documentos de puntos de cuenta con
+          Guarda, busca y visualiza los documentos de Puntos de Cuenta y Actas de Asamblea de la CUSPAL con
           facilidad. Nuestra plataforma te permite llevar un historial para un
           mejor control y disponibilidad de los archivos.
         </p>

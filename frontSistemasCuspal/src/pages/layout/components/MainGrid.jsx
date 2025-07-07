@@ -21,8 +21,13 @@ export default function MainGrid() {
     >
       {/* cards */}
 
-      <Typography component="h2" variant="h6" sx={{ mb: 0 }}>
-        <div className="text-center text-2xl pt-14">{nombreSistema}</div>
+      <Typography
+        className="text-center text-2xl pt-14"
+        component="h2"
+        variant="h6"
+        sx={{ mb: 0 }}
+      >
+        {nombreSistema}
       </Typography>
 
       <Grid

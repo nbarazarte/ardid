@@ -9,7 +9,11 @@ const handleLogout = async (navigate) => {
 
   try {
     const response = await axios.post(`${url}logout`, { userId }, { headers });
-    localStorage.clear();
+    //localStorage.clear();
+    localStorage.removeItem("userId");
+    localStorage.removeItem("token");
+    localStorage.removeItem("userName");
+    localStorage.removeItem("userEmail");
   } catch (err) {
     console.log("Error en el inicio de sesión");
   }

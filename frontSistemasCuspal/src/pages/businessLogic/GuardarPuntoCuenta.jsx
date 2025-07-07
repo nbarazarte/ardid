@@ -345,13 +345,14 @@ const GuardarPuntoCuenta = () => {
                     id="archivo"
                     name="archivo"
                     type="file"
-                    accept=".pdf,.jpg,.jpeg,.png"
+                    //accept=".pdf,.jpg,.jpeg,.png"
+                    accept=".pdf"
                     onChange={(e) => {
                       const file = e.target.files[0];
                       const tiposPermitidos = [
                         "application/pdf",
-                        "image/jpeg",
-                        "image/png",
+                        //"image/jpeg",
+                        //"image/png",
                       ];
                       if (file && !tiposPermitidos.includes(file.type)) {
                         alert(

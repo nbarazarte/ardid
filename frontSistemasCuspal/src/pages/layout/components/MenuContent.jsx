@@ -6,10 +6,10 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Stack from "@mui/material/Stack";
 import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
-import AnalyticsRoundedIcon from "@mui/icons-material/AnalyticsRounded";
 import SaveIcon from "@mui/icons-material/Save";
 import PlagiarismIcon from "@mui/icons-material/Plagiarism";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
+import AnalyticsRoundedIcon from "@mui/icons-material/AnalyticsRounded";
 import { useNavigate } from "react-router-dom";
 
 const mainListItems = [

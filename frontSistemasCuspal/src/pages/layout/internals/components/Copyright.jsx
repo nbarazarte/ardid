@@ -8,6 +8,7 @@ export default function Copyright(props) {
       variant="body2"
       align="center"
       {...props}
+      className="text-xs pt-10"
       sx={[
         {
           color: "text.secondary",
@@ -16,10 +17,9 @@ export default function Copyright(props) {
       ]}
     >
       {/* {'Copyright © '} */}
-      <p className="text-xs pt-10">
-        GCIA. General de Tecnología de la Información y Comunicaciones <br />{" "}
-        GCIA. de Desarrollo de Proyectos Tecnologicos
-      </p>
+      GCIA. General de Tecnología de la Información y Comunicaciones <br />
+      GCIA. de Desarrollo de Proyectos Tecnologicos
+      <br />
       <Link color="inherit" href="https://cuspal.gob.ve/">
         Cuspal {new Date().getFullYear()}
       </Link>
