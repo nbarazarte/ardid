@@ -56,7 +56,20 @@ const EliminarPuntoCuenta = () => {
     }
   };
 
-  const style = {
+  const styleModal = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    width: "80%",
+    height: "80%",
+    bgcolor: "background.paper",
+    boxShadow: 24,
+    p: 2,
+    overflow: "auto",
+  };
+
+  const styleModalQuestion = {
     position: "absolute",
     top: "50%",
     left: "50%",
@@ -227,7 +240,7 @@ const EliminarPuntoCuenta = () => {
       </Box>
 
       <Modal open={open} onClose={handleClose}>
-        <Box sx={style}>
+        <Box sx={styleModal}>
           <Box
             display="flex"
             justifyContent="space-between"
@@ -262,7 +275,7 @@ const EliminarPuntoCuenta = () => {
       </Modal>
 
       <Modal open={openDeleteModal} onClose={handleCloseDeleteModal}>
-        <Box sx={style}>
+        <Box sx={styleModalQuestion}>
           <Box
             display="flex"
             justifyContent="space-between"
@@ -274,26 +287,28 @@ const EliminarPuntoCuenta = () => {
             </IconButton>
           </Box>
 
-          <Box mt={2}>
-            <Typography variant="body1">
-              ¿Estás seguro de que deseas eliminar el documento{" "}
-              <strong>{selectedDoc?.titulo || "seleccionado"}</strong>? Esta
-              acción no se puede deshacer.
-            </Typography>
-          </Box>
+          <div className="flex flex-col items-center justify-center min-h-[200px]">
+            <Box mt={2} textAlign="center">
+              <Typography variant="body1">
+                ¿Estás seguro de que deseas eliminar el documento{" "}
+                <strong>{selectedDoc?.titulo || "seleccionado"}</strong>? Esta
+                acción no se puede deshacer.
+              </Typography>
+            </Box>
 
-          <Box mt={4} display="flex" justifyContent="flex-end" gap={2}>
-            <Button onClick={handleCloseDeleteModal} variant="outlined">
-              Cancelar
-            </Button>
-            <Button
-              onClick={handleConfirmDelete}
-              variant="contained"
-              color="error"
-            >
-              Eliminar
-            </Button>
-          </Box>
+            <Box mt={4} display="flex" justifyContent="center" gap={2}>
+              <Button onClick={handleCloseDeleteModal} variant="outlined">
+                Cancelar
+              </Button>
+              <Button
+                onClick={handleConfirmDelete}
+                variant="contained"
+                color="error"
+              >
+                Eliminar
+              </Button>
+            </Box>
+          </div>
         </Box>
       </Modal>
     </>

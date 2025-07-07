@@ -150,7 +150,7 @@ const GuardarPuntoCuenta = () => {
       formData.append("usuario_id", usuarioId);
 
       // Crea una promesa que se resuelve en 5 segundos
-      const delay = new Promise((resolve) => setTimeout(resolve, 3000));
+      const delay = new Promise((resolve) => setTimeout(resolve, 1000));
 
       // Ejecuta ambas promesas en paralelo
       const [guardar] = await Promise.all([
