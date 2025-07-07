@@ -11,7 +11,26 @@ import "./index.css";
 function Badge({ children }) {
   return (
     <components.Badge
-      styles={{ badge: (base) => ({ ...base, backgroundColor: "blue" }) }}
+      styles={{
+        badge: (base) => ({
+          ...base,
+          backgroundColor: "blue",
+          color: "white",
+          fontWeight: "bold",
+          width: "24px",
+          height: "24px",
+          borderRadius: "50%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "12px",
+          position: "absolute",
+          top: "0", // parte superior del elemento
+          left: "50%", // centrado horizontal
+          transform: "translate(-50%, -50%)", // sube el badge un poco
+          zIndex: 9999,
+        }),
+      }}
     >
       {children}
     </components.Badge>
