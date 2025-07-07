@@ -13,7 +13,7 @@ function handleClick(event) {
 
 export default function BasicBreadcrumbs() {
   return (
-    <div role="presentation" onClick={handleClick}>
+    <div role="presentation" onClick={handleClick} className="paso-uno">
       <Breadcrumbs aria-label="breadcrumb">
         <Link underline="hover" color="inherit" href="/">
           {location.pathname == "/inicio" && <HomeRoundedIcon />}
@@ -21,7 +21,7 @@ export default function BasicBreadcrumbs() {
           {location.pathname == "/buscar" && <PlagiarismIcon />}
           {location.pathname == "/eliminar" && <DeleteForeverIcon />}
         </Link>
-        <Typography className="text-md font-extralight">
+        <Typography className="text-md font-extralight ">
           {/* sx={{ color: 'text.primary' }} */}
           {/* {location.pathname.split("/")} */}
           {location.pathname

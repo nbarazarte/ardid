@@ -9,24 +9,34 @@ import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import SaveIcon from "@mui/icons-material/Save";
 import PlagiarismIcon from "@mui/icons-material/Plagiarism";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
+import SchoolIcon from "@mui/icons-material/School";
 import AnalyticsRoundedIcon from "@mui/icons-material/AnalyticsRounded";
 import { useNavigate } from "react-router-dom";
+import { useTour } from "@reactour/tour";
 
 const mainListItems = [
   { text: "Inicio", icon: <HomeRoundedIcon />, ruta: "/inicio" },
   { text: "Guardar", icon: <SaveIcon />, ruta: "/guardar" },
   { text: "Buscar", icon: <PlagiarismIcon />, ruta: "/buscar" },
   { text: "Eliminar", icon: <DeleteForeverIcon />, ruta: "/eliminar" },
+  { text: "Tutorial", icon: <SchoolIcon />, ruta: "/tutorial" }, //Esta ruta no existe, solo la puse para seguir la lógica
 ];
 
 export default function MenuContent() {
   const navigate = useNavigate();
+  const { setIsOpen } = useTour();
   return (
     <Stack sx={{ flexGrow: 1, p: 1, justifyContent: "space-between" }}>
       <List dense>
         {mainListItems.map((item, index) => (
           <ListItem key={index} disablePadding sx={{ display: "block" }}>
-            <ListItemButton onClick={() => window.location.href = item.ruta}>
+            <ListItemButton
+              onClick={() =>
+                item.ruta == "/tutorial"
+                  ? setIsOpen(true)
+                  : (window.location.href = item.ruta)
+              }
+            >
               {/* () => navigate(item.ruta) */}
               {/* selected={index === 0} */}
               <ListItemIcon>{item.icon}</ListItemIcon>

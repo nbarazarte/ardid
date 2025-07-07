@@ -22,11 +22,11 @@ export default function Header() {
       }}
       spacing={2}
     >
-      <NavbarBreadcrumbs />
-      <Stack direction="row" sx={{ gap: 1 }}>
+      <NavbarBreadcrumbs/>
+      <Stack direction="row" sx={{ gap: 1 }} >
         {/* <Search />
         <CustomDatePicker /> */}
-        <ColorModeIconDropdown />
+        <ColorModeIconDropdown className="paso-dos mt-10"/>
       </Stack>
     </Stack>
   );

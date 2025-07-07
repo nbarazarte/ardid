@@ -71,23 +71,26 @@ export default function SideMenu() {
           borderColor: "divider",
         }}
       >
-        <Avatar
-          sizes="small"
-          alt={userName}
-          src="/static/images/avatar/7.jpg"
-          sx={{ width: 36, height: 36 }}
-        />
-        <Box sx={{ mr: "auto" }}>
-          <Typography
-            variant="body2"
-            sx={{ fontWeight: 500, lineHeight: "16px" }}
-          >
-            {userName}
-          </Typography>
-          <Typography variant="caption" sx={{ color: "text.secondary" }}>
-            {userEmail}
-          </Typography>
-        </Box>
+        <div className="flex gap-1 paso-cinco">
+          <Avatar
+            sizes="small"
+            alt={userName}
+            src="/static/images/avatar/7.jpg"
+            sx={{ width: 36, height: 36 }}
+          />
+          <Box sx={{ mr: "auto" }}>
+            <Typography
+              variant="body2"
+              sx={{ fontWeight: 500, lineHeight: "16px" }}
+            >
+              {userName}
+            </Typography>
+            <Typography variant="caption" sx={{ color: "text.secondary" }}>
+              {userEmail}
+            </Typography>
+          </Box>
+        </div>
+
         <OptionsMenu />
       </Stack>
     </Drawer>

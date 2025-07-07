@@ -27,7 +27,7 @@ export default function MainGrid() {
         variant="h6"
         sx={{ mb: 0 }}
       >
-        {nombreSistema}
+        <div className="paso-tres">{nombreSistema}</div>
       </Typography>
 
       <Grid
@@ -35,7 +35,7 @@ export default function MainGrid() {
         spacing={2}
         columns={12}
         sx={{ mb: (theme) => theme.spacing(2) }}
-        //className="h-screen"
+        className="paso-cuatro"
       >
         {/* Aquí se renderizan las páginas segun la ruta que se este mostrando */}
         {location.pathname == "/inicio" && <Inicio />}

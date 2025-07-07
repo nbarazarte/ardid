@@ -47,7 +47,7 @@ export default function OptionsMenu() {
         onClick={handleClick}
         sx={{ borderColor: "transparent" }}
       >
-        <MoreVertRoundedIcon />
+        <MoreVertRoundedIcon className="paso-seis" />
       </MenuButton>
       <Menu
         anchorEl={anchorEl}
