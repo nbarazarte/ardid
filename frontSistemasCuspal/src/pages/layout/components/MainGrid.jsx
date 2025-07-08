@@ -16,7 +16,7 @@ export default function MainGrid() {
   const nombreSistema = import.meta.env.REACT_APP_NOMBRE_SISTEMA;
   return (
     <Box
-      className="bg-transparent"
+      className="bg-transparent paso-tres"
       sx={{ width: "100%", maxWidth: { sm: "100%", md: "1700px" } }}
     >
       {/* cards */}
@@ -27,7 +27,7 @@ export default function MainGrid() {
         variant="h6"
         sx={{ mb: 0 }}
       >
-        <div className="paso-tres">{nombreSistema}</div>
+        <div>{nombreSistema}</div>
       </Typography>
 
       <Grid
@@ -35,7 +35,6 @@ export default function MainGrid() {
         spacing={2}
         columns={12}
         sx={{ mb: (theme) => theme.spacing(2) }}
-        className="paso-cuatro"
       >
         {/* Aquí se renderizan las páginas segun la ruta que se este mostrando */}
         {location.pathname == "/inicio" && <Inicio />}

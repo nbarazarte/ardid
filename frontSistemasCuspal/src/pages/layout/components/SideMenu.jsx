@@ -71,7 +71,7 @@ export default function SideMenu() {
           borderColor: "divider",
         }}
       >
-        <div className="flex gap-1 paso-cinco">
+        <div className="flex gap-1 paso-cuatro">
           <Avatar
             sizes="small"
             alt={userName}

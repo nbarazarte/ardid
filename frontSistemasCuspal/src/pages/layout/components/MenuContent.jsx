@@ -19,7 +19,7 @@ const mainListItems = [
   { text: "Guardar", icon: <SaveIcon />, ruta: "/guardar" },
   { text: "Buscar", icon: <PlagiarismIcon />, ruta: "/buscar" },
   { text: "Eliminar", icon: <DeleteForeverIcon />, ruta: "/eliminar" },
-  { text: "Tutorial", icon: <SchoolIcon />, ruta: "/tutorial" }, //Esta ruta no existe, solo la puse para seguir la lógica
+  { text: "Guía de Navegación", icon: <SchoolIcon />, ruta: "/tutorial" }, //Esta ruta no existe, solo la puse para seguir la lógica
 ];
 
 export default function MenuContent() {

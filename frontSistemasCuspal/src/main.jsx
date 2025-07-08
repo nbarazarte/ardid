@@ -70,26 +70,18 @@ const steps = [
     selector: ".paso-tres",
     content: (
       <div className="text-black font-extralight m-2">
-        Muestra el título de la aplicación
+        Contenido de la aplicación
       </div>
     ),
   },
   {
     selector: ".paso-cuatro",
     content: (
-      <div className="text-black font-extralight m-2">
-        Contenido de la aplicación
-      </div>
-    ),
-  },
-  {
-    selector: ".paso-cinco",
-    content: (
       <div className="text-black font-extralight m-2">Muestra el usuario</div>
     ),
   },
   {
-    selector: ".paso-seis",
+    selector: ".paso-cinco",
     content: (
       <div className="text-black font-extralight m-2">
         Salir de la aplicación
