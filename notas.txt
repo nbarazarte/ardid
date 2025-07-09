@@ -51,3 +51,43 @@ CREATE TABLE clientes_monto_pm (
     monto NUMERIC(10, 2) NOT NULL,
     fecha_creacion TIMESTAMP DEFAULT NOW()
 );
+
+
+
+
+✅ 1. Inicia tu aplicación con PM2
+Por ejemplo, si tienes un archivo app.js:
+
+bash
+pm2 start app.js --name mi-app
+O si usas un script de package.json:
+
+bash
+pm2 start npm --name mi-app -- start
+Esto lanza tu aplicación y la registra en PM2.
+
+💾 2. Guarda el estado actual
+Una vez que tu app esté corriendo:
+
+bash
+pm2 save
+Esto guarda la lista de procesos activos para que PM2 los restaure automáticamente después de un reinicio.
+
+🔁 3. Configura el arranque automático
+Ahora sí, ejecuta:
+
+bash
+pm2 startup
+Y luego copia y ejecuta el comando que te muestra (usualmente con sudo). Por ejemplo:
+
+bash
+sudo env PATH=$PATH:/usr/bin pm2 startup systemd -u tu_usuario --hp /home/tu_usuario
+🧪 4. Verifica que todo esté listo
+Reinicia tu servidor:
+
+bash
+sudo reboot
+Y al volver, ejecuta:
+
+bash
+pm2 ls
