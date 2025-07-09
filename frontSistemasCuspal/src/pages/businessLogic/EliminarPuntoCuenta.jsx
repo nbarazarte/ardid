@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Fragment, useRef } from "react";
 import Box from "@mui/material/Box";
 import { DataGrid } from "@mui/x-data-grid";
 import axios from "axios";
@@ -13,7 +13,42 @@ import Tooltip from "@mui/material/Tooltip";
 import { Modal, Typography, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
+import Paper from "@mui/material/Paper";
+import Draggable from "react-draggable";
+
+function PaperComponent(props) {
+  const nodeRef = useRef(null);
+  return (
+    <Draggable
+      nodeRef={nodeRef}
+      handle="#draggable-dialog-title"
+      cancel={'[class*="MuiDialogContent-root"]'}
+    >
+      <Paper {...props} ref={nodeRef} />
+    </Draggable>
+  );
+}
+
 const EliminarPuntoCuenta = () => {
+  const [openDialogo, setOpenDialogo] = useState(false);
+
+  const handleClickOpen = () => {
+    setOpenDialogo(true);
+  };
+
+  const handleCloseDialogo = () => {
+    setOpenDialogo(false);
+  };
+
+  const handleCloseDialogoEliminar = () => {
+    handleConfirmDelete();
+  };
+
   const navigate = useNavigate();
   const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
   const url = direccion;
@@ -27,7 +62,8 @@ const EliminarPuntoCuenta = () => {
 
   const handleDeleteClick = (doc) => {
     setSelectedDoc(doc);
-    setOpenDeleteModal(true);
+    /* setOpenDeleteModal(true); */
+    handleClickOpen();
   };
 
   const handleCloseDeleteModal = () => {
@@ -274,43 +310,31 @@ const EliminarPuntoCuenta = () => {
         </Box>
       </Modal>
 
-      <Modal open={openDeleteModal} onClose={handleCloseDeleteModal}>
-        <Box sx={styleModalQuestion}>
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-          >
-            <Typography variant="h6">¿Eliminar documento?</Typography>
-            <IconButton onClick={handleCloseDeleteModal}>
-              <CloseIcon />
-            </IconButton>
-          </Box>
-
-          <div className="flex flex-col items-center justify-center min-h-[200px]">
-            <Box mt={2} textAlign="center">
-              <Typography variant="body1">
-                ¿Estás seguro de que deseas eliminar el documento{" "}
-                <strong>{selectedDoc?.titulo || "seleccionado"}</strong>? Esta
-                acción no se puede deshacer.
-              </Typography>
-            </Box>
-
-            <Box mt={4} display="flex" justifyContent="center" gap={2}>
-              <Button onClick={handleCloseDeleteModal} variant="outlined">
-                Cancelar
-              </Button>
-              <Button
-                onClick={handleConfirmDelete}
-                variant="contained"
-                color="error"
-              >
-                Eliminar
-              </Button>
-            </Box>
-          </div>
-        </Box>
-      </Modal>
+      <Fragment>
+        <Dialog
+          open={openDialogo}
+          onClose={handleClose}
+          PaperComponent={PaperComponent}
+          aria-labelledby="draggable-dialog-title"
+        >
+          <DialogTitle style={{ cursor: "move" }} id="draggable-dialog-title">
+            Eliminar {selectedDoc?.titulo}
+          </DialogTitle>
+          <DialogContent>
+            <DialogContentText>
+              ¿Estás seguro de que deseas eliminar el documento{" "}
+              <strong>{selectedDoc?.titulo || "seleccionado"}</strong>? Esta
+              acción no se puede deshacer.
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <Button autoFocus onClick={handleCloseDialogo}>
+              Cancelar
+            </Button>
+            <Button onClick={handleCloseDialogoEliminar}>Eliminar</Button>
+          </DialogActions>
+        </Dialog>
+      </Fragment>
     </>
   );
 };
