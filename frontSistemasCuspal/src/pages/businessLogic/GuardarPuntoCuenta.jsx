@@ -118,7 +118,7 @@ const GuardarPuntoCuenta = () => {
     }
 
     if (!fechaCreacion) {
-      nuevosErrores.push("Fecha de creación.");
+      nuevosErrores.push("Fecha del documento.");
       isValid = false;
     }
 
