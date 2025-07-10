@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Fragment, useRef } from "react";
 import Box from "@mui/material/Box";
 import { DataGrid } from "@mui/x-data-grid";
 import axios from "axios";
@@ -10,10 +10,45 @@ import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import PreviewIcon from "@mui/icons-material/Preview";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import Tooltip from "@mui/material/Tooltip";
-import { Modal, Typography, IconButton } from "@mui/material";
+import { Modal, Typography, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
+import Paper from "@mui/material/Paper";
+import Draggable from "react-draggable";
+
+function PaperComponent(props) {
+  const nodeRef = useRef(null);
+  return (
+    <Draggable
+      nodeRef={nodeRef}
+      handle="#draggable-dialog-title"
+      cancel={'[class*="MuiDialogContent-root"]'}
+    >
+      <Paper {...props} ref={nodeRef} />
+    </Draggable>
+  );
+}
+
 const BuscarPuntoCuenta = () => {
+  const [openDialogo, setOpenDialogo] = useState(false);
+
+  const handleClickOpen = () => {
+    setOpenDialogo(true);
+  };
+
+  const handleCloseDialogo = () => {
+    setOpenDialogo(false);
+  };
+
+  const handleCloseDialogoEliminar = () => {
+    handleConfirmDelete();
+  };
+
   const navigate = useNavigate();
   const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
   const url = direccion;
@@ -21,6 +56,41 @@ const BuscarPuntoCuenta = () => {
   const headers = { Authorization: `Bearer ${tokenApi}` };
 
   const [documentos, setDocumentos] = useState([]);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+
+  const [selectedDoc, setSelectedDoc] = useState(null);
+
+  const handleDeleteClick = (doc) => {
+    setSelectedDoc(doc);
+    /* setOpenDeleteModal(true); */
+    handleClickOpen();
+  };
+
+  const handleCloseDeleteModal = () => {
+    setOpenDeleteModal(false);
+    setSelectedDoc(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await axios.delete(
+        `${import.meta.env.REACT_APP_URL_API_LOCAL}documentos/${
+          selectedDoc.id
+        }`,
+        {
+          headers,
+        }
+      );
+
+      // Aquí puedes actualizar la tabla si usas DataGrid con server-side o refetch
+      setOpenDeleteModal(false);
+      setSelectedDoc(null);
+      handleCloseDeleteModal();
+      window.location.href = "/eliminar";
+    } catch (error) {
+      console.error("Error al eliminar:", error);
+    }
+  };
 
   const style = {
     position: "absolute",
@@ -142,6 +212,15 @@ const BuscarPuntoCuenta = () => {
                     <CloudDownloadIcon fontSize="small" />
                   </a>
                 </Tooltip>
+
+                <Tooltip title="Eliminar" arrow>
+                  <button
+                    onClick={() => handleDeleteClick(params.row)}
+                    className="text-red-600 hover:underline"
+                  >
+                    <DeleteForeverIcon fontSize="small" />
+                  </button>
+                </Tooltip>
               </div>
             </div>
           </div>
@@ -232,6 +311,32 @@ const BuscarPuntoCuenta = () => {
           </Box>
         </Box>
       </Modal>
+
+      <Fragment>
+        <Dialog
+          open={openDialogo}
+          onClose={handleClose}
+          PaperComponent={PaperComponent}
+          aria-labelledby="draggable-dialog-title"
+        >
+          <DialogTitle style={{ cursor: "move" }} id="draggable-dialog-title">
+            Eliminar {selectedDoc?.titulo}
+          </DialogTitle>
+          <DialogContent>
+            <DialogContentText>
+              ¿Estás seguro de que deseas eliminar el documento{" "}
+              <strong>{selectedDoc?.titulo || "seleccionado"}</strong>? Esta
+              acción no se puede deshacer.
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <Button autoFocus onClick={handleCloseDialogo}>
+              Cancelar
+            </Button>
+            <Button onClick={handleCloseDialogoEliminar}>Eliminar</Button>
+          </DialogActions>
+        </Dialog>
+      </Fragment>
     </>
   );
 };

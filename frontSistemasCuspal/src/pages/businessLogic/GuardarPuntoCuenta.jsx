@@ -324,7 +324,7 @@ const GuardarPuntoCuenta = () => {
                       required
                       id="fechaCreacion"
                       name="fechaCreacion"
-                      label="Fecha de Creación"
+                      label="Fecha del Documento"
                       onChange={(newValue) =>
                         setFechaCreacion(newValue?.format("YYYY-MM-DD"))
                       }
