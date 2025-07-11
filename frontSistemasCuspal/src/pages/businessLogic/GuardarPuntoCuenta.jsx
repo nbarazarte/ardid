@@ -216,7 +216,7 @@ const GuardarPuntoCuenta = () => {
                 <Lottie
                   animationData={ErrorForm}
                   loop={true}
-                  style={{ width: "2%", height: "2%" }}
+                  style={{ width: "20px", height: "20px" }}
                 />
                 <p className="text-base font-extralight text-red-500">
                   Faltan los siguientes campos:
@@ -232,13 +232,13 @@ const GuardarPuntoCuenta = () => {
           )}
 
           {isLoading && (
-            <div className="flex flex-col items-center justify-center">
+            <div className="flex flex-col items-center justify-center w-full px-4">
               <Lottie
                 animationData={FileTransfer}
                 loop={true}
-                style={{ width: 460 }}
+                style={{ width: "100%", maxWidth: "460px" }}
               />
-              <p className="text-2xl text-gray-500 mt-0">
+              <p className="text-2xl text-gray-500 mt-0 text-center">
                 Transfiriendo documento...
               </p>
             </div>
@@ -250,7 +250,7 @@ const GuardarPuntoCuenta = () => {
                 <Lottie
                   animationData={SuccessForm}
                   loop={true}
-                  style={{ width: "4%", height: "4%" }}
+                  style={{ width: "30px", height: "30px" }}
                 />
                 <p className="text-2xl font-extralight text-green-500">
                   {formSuccessMessage}
@@ -260,7 +260,7 @@ const GuardarPuntoCuenta = () => {
               <Lottie
                 animationData={FileUploaded}
                 loop={true}
-                style={{ width: "20%", height: "20%" }}
+                style={{ width: "200px", height: "200px" }}
               />
 
               <Button
