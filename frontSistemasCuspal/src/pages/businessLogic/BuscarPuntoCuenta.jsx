@@ -91,7 +91,7 @@ const BuscarPuntoCuenta = () => {
       setOpenDeleteModal(false);
       setSelectedDoc(null);
       handleCloseDeleteModal();
-      window.location.href = "/eliminar";
+      window.location.href = "/buscar";
     } catch (error) {
       console.error("Error al eliminar:", error);
     }
