@@ -6,11 +6,20 @@ import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { useColorScheme } from "@mui/material/styles";
+import { useDispatch } from "react-redux";
+import { setMuiMode } from "../../../src/store/plantillaSlice";
+import { useEffect } from "react";
 
 export default function ColorModeIconDropdown(props) {
+  const dispatch = useDispatch();
   const { mode, systemMode, setMode } = useColorScheme();
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
+
+  useEffect(() => {
+    dispatch(setMuiMode(mode));
+  }, [mode]);
+
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
   };
