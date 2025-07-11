@@ -285,9 +285,9 @@ const GuardarPuntoCuenta = () => {
                   <TextField
                     id="titulo"
                     name="titulo"
-                    label="Título del documento"
+                    placeholder="Título del documento"
                     defaultValue=""
-                    variant="outlined"
+                    //variant="outlined"
                     //autoFocus
                     required
                     fullWidth
