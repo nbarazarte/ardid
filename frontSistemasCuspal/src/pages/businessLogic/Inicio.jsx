@@ -21,13 +21,13 @@ const Inicio = () => {
           />
         </div>
         <p className="text-lg">
-          Guarda, busca y visualiza los documentos de Puntos de Cuenta y Actas de Asamblea de la CUSPAL con
-          facilidad. Nuestra plataforma te permite llevar un historial para un
+          Archiva digitalmente los documentos de Puntos de Cuenta y Actas de Asamblea de la CUSPAL con
+          facilidad. <br/>Nuestra plataforma te permite llevar un historial para un
           mejor control y disponibilidad de los archivos.
         </p>
 
         <ul className="text-left list-disc list-inside">
-          <li>🎯 Guarda digitalmente los documentos de Puntos de Cuenta</li>
+          <li>🎯 Guarda digitalmente los documentos de Puntos de Cuenta y Actas de Asamblea.</li>
           <li>🧾 Revisa el historial en cualquier momento.</li>
           <li>📲 Accede desde cualquier dispositivo.</li>
         </ul>
