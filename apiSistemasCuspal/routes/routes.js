@@ -189,7 +189,7 @@ router.post(
 router.get("/documentos", async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT id, titulo, tipo, estatus, ubicacion, descripcion, fecha_documento, usuario FROM "puntoCuenta".view_documentos'
+      'SELECT id, titulo, tipo, estatus, ubicacion, descripcion, fecha_documento, usuario FROM "puntoCuenta".view_documentos order by id desc'
     );
 
     res.json(result.rows);
