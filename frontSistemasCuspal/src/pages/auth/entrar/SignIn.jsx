@@ -18,7 +18,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Logo from "../../../components/Logo";
 import TituloApp from "../../../components/TituloApp";
-import ImagenFondo from "../../../assets/images/fondo-cuspal.png";
+import ImagenFondo from "../../../assets/images/fondo-cuspal.jpeg";
 import Lottie from "lottie-react";
 import ErrorForm from "../../../assets/LottieFiles/Animation - 1751622035697.json";
 import { useDispatch } from "react-redux";

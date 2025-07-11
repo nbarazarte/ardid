@@ -15,7 +15,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Logo from "../../../components/Logo";
 import TituloApp from "../../../components/TituloApp";
-import ImagenFondo from "../../../assets/images/fondo-cuspal.png";
+import ImagenFondo from "../../../assets/images/fondo-cuspal.jpeg";
 import { useDispatch } from "react-redux";
 import { setUsuarioId } from "../../../store/plantillaSlice";
 
