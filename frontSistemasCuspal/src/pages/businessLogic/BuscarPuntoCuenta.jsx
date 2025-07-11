@@ -259,6 +259,65 @@ const BuscarPuntoCuenta = () => {
     fetchDocumentos();
   }, []);
 
+  const spanishLocale = {
+    noRowsLabel: "Sin filas",
+    toolbarDensity: "Densidad",
+    toolbarDensityLabel: "Densidad",
+    toolbarDensityCompact: "Compacto",
+    toolbarDensityStandard: "Estándar",
+    toolbarDensityComfortable: "Cómodo",
+    columnMenuUnsort: "Sin orden",
+    columnMenuSortAsc: "Ordenar ascendente",
+    columnMenuSortDesc: "Ordenar descendente",
+    columnMenuFilter: "Filtrar",
+    columnMenuHideColumn: "Ocultar columna",
+    columnMenuShowColumns: "Mostrar columnas",
+    columnMenuManageColumns: "Administrar columnas",
+    filterPanelInputPlaceholder: "Valor del filtro",
+    filterOperatorContains: "Contiene",
+    filterOperatorDoesNotContain: "No contiene",
+    filterOperatorEquals: "Igual a",
+    filterOperatorDoesNotEqual: "Distinto de",
+    filterOperatorStartsWith: "Empieza con",
+    filterOperatorEndsWith: "Termina con",
+    filterOperatorIsAnyOf: "Es uno de",
+    filterOperatorIs: "Es",
+    filterOperatorNot: "No es",
+    filterOperatorAfter: "Después de",
+    filterOperatorOnOrAfter: "En o después de",
+    filterOperatorBefore: "Antes de",
+    filterOperatorOnOrBefore: "En o antes de",
+    filterOperatorIsEmpty: "Está vacío",
+    filterOperatorIsNotEmpty: "No está vacío",
+    noResultsOverlayLabel: "Sin resultados",
+    errorOverlayDefaultLabel: "Ha ocurrido un error.",
+    loadingOverlayLabel: "Cargando...",
+    filterPanelInputLabel: "Valor",
+    filterPanelColumns: "Columnas",
+    filterPanelOperators: "Operadores",
+    filterPanelAddFilter: "Agregar filtro",
+    filterPanelDeleteIconLabel: "Eliminar",
+    filterPanelLogicOperator: "Operador lógico",
+    filterPanelOperatorAnd: "Y",
+    filterPanelOperatorOr: "O",
+    toolbarExport: "Exportar",
+    toolbarExportLabel: "Exportar",
+    toolbarExportCSV: "Descargar como CSV",
+    toolbarExportPrint: "Imprimir",
+    toolbarQuickFilterPlaceholder: "Buscar…",
+    toolbarQuickFilterLabel: "Filtro rápido",
+    toolbarQuickFilterDeleteIconLabel: "Limpiar",    
+    MuiTablePagination: {
+      labelDisplayedRows: ({ from, to, count }) =>
+        `${from}–${to} de ${count !== -1 ? count : `más de ${to}`}`,
+      labelRowsPerPage: "Filas por página",
+      firstAriaLabel: "Primera página",
+      previousAriaLabel: "Página anterior",
+      nextAriaLabel: "Página siguiente",
+      lastAriaLabel: "Última página",
+    },
+  };
+
   return (
     <>
       <Box sx={{ height: 400, width: "100%" }}>
@@ -269,6 +328,7 @@ const BuscarPuntoCuenta = () => {
         <DataGrid
           rows={documentos}
           columns={columns}
+          localeText={spanishLocale}
           initialState={{
             pagination: {
               paginationModel: {

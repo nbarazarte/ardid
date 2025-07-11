@@ -23,6 +23,10 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import FormLabel from "@mui/material/FormLabel";
 import { useSelector } from "react-redux";
+import dayjs from "dayjs";
+import "dayjs/locale/es"; // Importa el idioma español
+
+dayjs.locale("es"); // Establece español como idioma por defecto
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -48,7 +52,7 @@ const GuardarPuntoCuenta = () => {
   const [estatus, setEstatus] = useState([]);
   const [tipoDocumento, setTipoDocumento] = useState("");
   const [documentos, setDocumentos] = useState([]);
-  const [fechaCreacion, setFechaCreacion] = useState("");
+  const [fechaCreacion, setFechaCreacion] = useState(null);
   const [descripcion, setDescripcion] = useState("");
   const [archivo, setArchivo] = useState(false);
   const [formErrors, setFormErrors] = useState(false);
@@ -117,9 +121,21 @@ const GuardarPuntoCuenta = () => {
       isValid = false;
     }
 
-    if (!fechaCreacion) {
-      nuevosErrores.push("Fecha del documento.");
+    if (!fechaCreacion || isNaN(Date.parse(fechaCreacion))) {
+      nuevosErrores.push("La fecha del documento no es válida.");
       isValid = false;
+    } else {
+      // Construimos la fecha con hora local (evitando UTC implícito)
+      const [year, month, day] = fechaCreacion.split("-").map(Number);
+      const fechaDocumento = new Date(year, month - 1, day); // meses base 0
+      const fechaActual = new Date();
+
+      if (fechaDocumento.getTime() > fechaActual.getTime()) {
+        nuevosErrores.push(
+          "La fecha del documento no puede ser mayor a la fecha actual."
+        );
+        isValid = false;
+      }
     }
 
     if (!archivo) {
@@ -318,9 +334,13 @@ const GuardarPuntoCuenta = () => {
                   </Select>
                 </FormControl>
 
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <LocalizationProvider
+                  dateAdapter={AdapterDayjs}
+                  adapterLocale="es"
+                >
                   <DemoContainer components={["DatePicker"]}>
                     <DatePicker
+                      format="DD-MM-YYYY"
                       required
                       id="fechaCreacion"
                       name="fechaCreacion"
