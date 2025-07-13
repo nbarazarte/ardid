@@ -16,6 +16,7 @@ export default function ColorModeIconDropdown(props) {
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
 
+  
   useEffect(() => {
     dispatch(setMuiMode(mode));
   }, [mode]);

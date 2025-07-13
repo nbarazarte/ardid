@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
-import logoCuspal from "../assets/images/cuspal-01.png";
-import logoCuspalDark from "../assets/images/cuspal-01.png";
+import logoCuspal from "../assets/images/cuspal-01-light.png";
+import logoCuspalDark from "../assets/images/cuspal-01-dark.png";
 
 const Logo = () => {
   // Seleccionar estados desde Redux
