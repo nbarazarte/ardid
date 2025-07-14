@@ -16,10 +16,12 @@ export default function ColorModeIconDropdown(props) {
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
 
-  
+  const resolvedMode = systemMode || mode;
+  //console.log(resolvedMode);
+
   useEffect(() => {
-    dispatch(setMuiMode(mode));
-  }, [mode]);
+    dispatch(setMuiMode(resolvedMode));
+  }, [resolvedMode]);
 
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -47,7 +49,7 @@ export default function ColorModeIconDropdown(props) {
       />
     );
   }
-  const resolvedMode = systemMode || mode;
+
   const icon = {
     light: <LightModeIcon />,
     dark: <DarkModeIcon />,

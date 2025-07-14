@@ -8,11 +8,14 @@ import { useEffect } from "react";
 
 export default function ColorModeSelect(props) {
   const dispatch = useDispatch();
-  const { mode, setMode } = useColorScheme();
+  const { mode, systemMode, setMode } = useColorScheme();
+
+  const resolvedMode = systemMode || mode;
+  //console.log(resolvedMode);
 
   useEffect(() => {
-    dispatch(setMuiMode(mode));
-  }, [mode]);
+    dispatch(setMuiMode(resolvedMode));
+  }, [resolvedMode]);
 
   if (!mode) {
     return null;
