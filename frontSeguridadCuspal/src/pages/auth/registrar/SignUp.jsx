@@ -23,7 +23,8 @@ import PropTypes from "prop-types";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 
-
+import Alert from "@mui/material/Alert";
+import CheckIcon from "@mui/icons-material/Check";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -116,9 +117,7 @@ function Registrar({
   return (
     <AppTheme {...props}>
       <CssBaseline enableColorScheme />
-      <ColorModeSelect
-        sx={{ position: "fixed", top: "1rem", right: "1rem" }}
-      />
+      <ColorModeSelect sx={{ position: "fixed", top: "1rem", right: "1rem" }} />
       <SignUpContainer
         direction="column"
         justifyContent="space-between"
@@ -131,6 +130,115 @@ function Registrar({
             sx={{ width: "100%", fontSize: "clamp(1rem, 10vw, 1.15rem)" }}
           >
             Datos del Usuario
+          </Typography>
+          <Box
+            component="form"
+            sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+          >
+            <FormControl>
+              <FormLabel htmlFor="name">Usuario</FormLabel>
+              <TextField
+                autoComplete="name"
+                name="name"
+                required
+                fullWidth
+                id="name"
+                placeholder="usuario"
+                error={nameError}
+                helperText={nameErrorMessage}
+                color={nameError ? "error" : "primary"}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+            </FormControl>
+            <FormControl>
+              <FormLabel htmlFor="email">Correo Electrónico</FormLabel>
+              <TextField
+                required
+                fullWidth
+                id="email"
+                placeholder="usuario@email.com"
+                name="email"
+                autoComplete="email"
+                variant="outlined"
+                error={emailError}
+                helperText={emailErrorMessage}
+                color={emailError ? "error" : "primary"}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </FormControl>
+            <FormControl>
+              <FormLabel htmlFor="password">Contraseña</FormLabel>
+              <TextField
+                required
+                fullWidth
+                name="password"
+                placeholder="••••••"
+                type="password"
+                id="password"
+                autoComplete="new-password"
+                variant="outlined"
+                error={passwordError}
+                helperText={passwordErrorMessage}
+                color={passwordError ? "error" : "primary"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </FormControl>
+
+            <Button
+              type="button"
+              fullWidth
+              variant="contained"
+              onClick={() => {
+                validateInputs() === true
+                  ? handleSubmit()
+                  : event.preventDefault();
+              }}
+            >
+              Guardar Datos
+            </Button>
+          </Box>
+        </Card>
+      </SignUpContainer>
+    </AppTheme>
+  );
+}
+
+function Permisologia({
+  props,
+  emailError,
+  emailErrorMessage,
+  passwordError,
+  passwordErrorMessage,
+  nameError,
+  nameErrorMessage,
+  username,
+  setUsername,
+  email,
+  setEmail,
+  password,
+  setPassword,
+  validateInputs,
+  handleSubmit,
+}) {
+  return (
+    <AppTheme {...props}>
+      <CssBaseline enableColorScheme />
+      <ColorModeSelect sx={{ position: "fixed", top: "1rem", right: "1rem" }} />
+      <SignUpContainer
+        direction="column"
+        justifyContent="space-between"
+        className="pt-0"
+      >
+        <Card className="mt-0">
+          <Typography
+            component="h1"
+            variant="h4"
+            sx={{ width: "100%", fontSize: "clamp(1rem, 10vw, 1.15rem)" }}
+          >
+            Permisología del Usuario
           </Typography>
           <Box
             component="form"
@@ -281,15 +389,11 @@ export default function SignUp(props) {
         { username, password, email },
         { headers }
       );
-      setSuccess("Registro exitoso. Ahora puedes iniciar sesión.");
+      setSuccess(
+        `Registro exitoso.\nEl usuario <strong>${email}</strong> ha sido creado.`
+      );
       setError("");
-      localStorage.setItem("userId", response.data.id);
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("userName", response.data.username);
-      localStorage.setItem("userEmail", response.data.email);
       dispatch(setUsuarioId(response.data.id));
-      //navigate("/");
-      //window.location.href = "/";
     } catch (err) {
       setError("Error en el registro");
       setSuccess("");
@@ -311,19 +415,19 @@ export default function SignUp(props) {
         <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
           <div className="flex w-full items-center justify-start">
             <Logo modo="claro" />
-            <TituloApp colorTexto="text-white" />
           </div>
-
+          <TituloApp colorTexto="text-white" />
           <Tabs
             value={value}
             onChange={handleChange}
             aria-label="basic tabs example"
             centered
-            textColor="primary"
+            textColor="inherit"
             indicatorColor="primary"
             sx={{
-              "& .MuiTab-root": { color: "#fff" },
-              "& .Mui-selected": { color: "#fff" },
+              "& .MuiTab-root": { color: '#bdbdbd' }, // gris para tabs inactivas
+              "& .Mui-selected": { color: '#fff' }, // blanco para tab activa
+              "& .MuiTabs-indicator": { backgroundColor: '#fff' }, // indicador blanco
             }}
           >
             <Tab label="Registar Usuario" {...a11yProps(0)} />
@@ -331,8 +435,20 @@ export default function SignUp(props) {
           </Tabs>
         </Box>
         <CustomTabPanel value={value} index={0}>
+          {success && (
+            <Alert
+              icon={<CheckIcon fontSize="inherit" />}
+              severity="success"
+              className="max-w-xs mx-auto mb-3"
+            >
+              <span
+                dangerouslySetInnerHTML={{
+                  __html: success.replace(/\n/g, "<br/>"),
+                }}
+              />
+            </Alert>
+          )}
 
-          {success}
           <Registrar
             props={props}
             emailError={emailError}
@@ -352,7 +468,7 @@ export default function SignUp(props) {
           />
         </CustomTabPanel>
         <CustomTabPanel value={value} index={1}>
-          Permisologia
+          <Permisologia />
         </CustomTabPanel>
       </Box>
     </div>
