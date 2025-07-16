@@ -9,12 +9,11 @@ import FileUploadedPunto from "../../assets/LottieFiles/Animation - 175181476470
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import PreviewIcon from "@mui/icons-material/Preview";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import AddToPhotosIcon from '@mui/icons-material/AddToPhotos';
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import AddToPhotosIcon from "@mui/icons-material/AddToPhotos";
 import Tooltip from "@mui/material/Tooltip";
 import { Modal, Typography, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -22,9 +21,9 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import Paper from "@mui/material/Paper";
 import Draggable from "react-draggable";
-
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { esES as dataGridEsES } from "@mui/x-data-grid/locales";
+import AnexarDocumento from "./AnexarDocumento";
 
 const theme = createTheme({}, dataGridEsES);
 
@@ -113,6 +112,7 @@ const BuscarPuntoCuenta = () => {
   };
 
   const [open, setOpen] = useState(false);
+  const [openAnexar, setOpenAnexar] = useState(false);
   const [previewUrl, setPreviewUrl] = useState("");
   const [fileType, setFileType] = useState("");
 
@@ -216,7 +216,7 @@ const BuscarPuntoCuenta = () => {
                   >
                     <PictureAsPdfIcon fontSize="small" />
                   </button>
-                </Tooltip>                
+                </Tooltip>
 
                 <Tooltip title="Descargar documento" arrow>
                   <a
@@ -230,14 +230,14 @@ const BuscarPuntoCuenta = () => {
                   </a>
                 </Tooltip>
 
-                <Tooltip title="Agregar documento" arrow>
+                <Tooltip title="Anexar documento" arrow>
                   <button
-                    onClick={() => handleDeleteClick(params.row)}
-                    className="text-orange-600 hover:underline"
+                    onClick={() => handleOpenAnexar()}
+                    className="text-orange-500 hover:underline"
                   >
                     <AddToPhotosIcon fontSize="small" />
                   </button>
-                </Tooltip>                
+                </Tooltip>
 
                 <Tooltip title="Eliminar documento" arrow>
                   <button
@@ -263,6 +263,12 @@ const BuscarPuntoCuenta = () => {
   };
 
   const handleClose = () => setOpen(false);
+
+  const handleOpenAnexar = () => {
+    setOpenAnexar(true);
+  };
+
+  const handleCloseAnexar = () => setOpenAnexar(false);
 
   useEffect(() => {
     const fetchDocumentos = async () => {
@@ -327,7 +333,7 @@ const BuscarPuntoCuenta = () => {
     toolbarExportPrint: "Imprimir",
     toolbarQuickFilterPlaceholder: "Buscar…",
     toolbarQuickFilterLabel: "Filtro rápido",
-    toolbarQuickFilterDeleteIconLabel: "Limpiar",    
+    toolbarQuickFilterDeleteIconLabel: "Limpiar",
     MuiTablePagination: {
       labelDisplayedRows: ({ from, to, count }) =>
         `${from}–${to} de ${count !== -1 ? count : `más de ${to}`}`,
@@ -363,6 +369,7 @@ const BuscarPuntoCuenta = () => {
         />
       </Box>
 
+      {/* Ver el documento */}
       <Modal open={open} onClose={handleClose}>
         <Box sx={style}>
           <Box
@@ -398,6 +405,26 @@ const BuscarPuntoCuenta = () => {
         </Box>
       </Modal>
 
+      {/* Anexar otro documento */}
+      <Modal open={openAnexar} onClose={handleCloseAnexar}>
+        <Box sx={style}>
+          <Box
+            display="flex"
+            justifyContent="space-between"
+            alignItems="center"
+          >
+            <Typography variant="h6">Anexar documento</Typography>
+            <IconButton onClick={handleCloseAnexar}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+          <Box mt={2} height="90%">
+            <AnexarDocumento />
+          </Box>
+        </Box>
+      </Modal>
+
+      {/* Diálogo de confirmación de eliminación */}
       <Fragment>
         <Dialog
           open={openDialogo}
