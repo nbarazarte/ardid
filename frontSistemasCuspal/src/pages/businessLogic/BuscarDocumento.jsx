@@ -9,6 +9,8 @@ import FileUploadedPunto from "../../assets/LottieFiles/Animation - 175181476470
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import PreviewIcon from "@mui/icons-material/Preview";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import AddToPhotosIcon from '@mui/icons-material/AddToPhotos';
 import Tooltip from "@mui/material/Tooltip";
 import { Modal, Typography, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -20,6 +22,11 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import Paper from "@mui/material/Paper";
 import Draggable from "react-draggable";
+
+import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { esES as dataGridEsES } from "@mui/x-data-grid/locales";
+
+const theme = createTheme({}, dataGridEsES);
 
 function PaperComponent(props) {
   const nodeRef = useRef(null);
@@ -34,7 +41,7 @@ function PaperComponent(props) {
   );
 }
 
-const EliminarPuntoCuenta = () => {
+const BuscarPuntoCuenta = () => {
   const [openDialogo, setOpenDialogo] = useState(false);
 
   const handleClickOpen = () => {
@@ -56,8 +63,8 @@ const EliminarPuntoCuenta = () => {
   const headers = { Authorization: `Bearer ${tokenApi}` };
 
   const [documentos, setDocumentos] = useState([]);
-
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
+
   const [selectedDoc, setSelectedDoc] = useState(null);
 
   const handleDeleteClick = (doc) => {
@@ -86,13 +93,13 @@ const EliminarPuntoCuenta = () => {
       setOpenDeleteModal(false);
       setSelectedDoc(null);
       handleCloseDeleteModal();
-      window.location.href = "/eliminar";
+      window.location.href = "/buscar";
     } catch (error) {
       console.error("Error al eliminar:", error);
     }
   };
 
-  const styleModal = {
+  const style = {
     position: "absolute",
     top: "50%",
     left: "50%",
@@ -105,25 +112,13 @@ const EliminarPuntoCuenta = () => {
     overflow: "auto",
   };
 
-  const styleModalQuestion = {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    width: "30%",
-    height: "30%",
-    bgcolor: "background.paper",
-    boxShadow: 24,
-    p: 2,
-    overflow: "auto",
-  };
-
   const [open, setOpen] = useState(false);
   const [previewUrl, setPreviewUrl] = useState("");
   const [fileType, setFileType] = useState("");
 
   const columns = [
     { field: "id", headerName: "ID", width: 90 },
+    { field: "correlativo", headerName: "Código", width: 90 },
     {
       field: "titulo",
       headerName: "Título",
@@ -197,21 +192,54 @@ const EliminarPuntoCuenta = () => {
         const previewUrl = `${
           import.meta.env.REACT_APP_URL_API_LOCAL_VER
         }uploads/${fileName}`;
+        const downloadUrl = `${
+          import.meta.env.REACT_APP_URL_API_LOCAL
+        }descargar/${fileName}`;
 
         return (
           <div className="flex flex-col gap-1 items-center justify-center">
             <div className="flex flex-row gap-2 items-center justify-center mt-2">
               <div className="flex flex-row gap-2">
-                <Tooltip title="Ver" arrow>
+                <Tooltip title="Ver detalle" arrow>
                   <button
                     onClick={() => handleOpen(previewUrl)}
-                    className="text-blue-500 hover:underline"
+                    className="text-yellow-500 hover:underline"
                   >
                     <PreviewIcon fontSize="small" />
                   </button>
                 </Tooltip>
 
-                <Tooltip title="Eliminar" arrow>
+                <Tooltip title="Abrir documento" arrow>
+                  <button
+                    onClick={() => handleOpen(previewUrl)}
+                    className="text-blue-500 hover:underline"
+                  >
+                    <PictureAsPdfIcon fontSize="small" />
+                  </button>
+                </Tooltip>                
+
+                <Tooltip title="Descargar documento" arrow>
+                  <a
+                    href={downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download={fileName}
+                    className="text-green-600 hover:underline"
+                  >
+                    <CloudDownloadIcon fontSize="small" />
+                  </a>
+                </Tooltip>
+
+                <Tooltip title="Agregar documento" arrow>
+                  <button
+                    onClick={() => handleDeleteClick(params.row)}
+                    className="text-orange-600 hover:underline"
+                  >
+                    <AddToPhotosIcon fontSize="small" />
+                  </button>
+                </Tooltip>                
+
+                <Tooltip title="Eliminar documento" arrow>
                   <button
                     onClick={() => handleDeleteClick(params.row)}
                     className="text-red-600 hover:underline"
@@ -252,6 +280,65 @@ const EliminarPuntoCuenta = () => {
     fetchDocumentos();
   }, []);
 
+  const spanishLocale = {
+    noRowsLabel: "Sin filas",
+    toolbarDensity: "Densidad",
+    toolbarDensityLabel: "Densidad",
+    toolbarDensityCompact: "Compacto",
+    toolbarDensityStandard: "Estándar",
+    toolbarDensityComfortable: "Cómodo",
+    columnMenuUnsort: "Sin orden",
+    columnMenuSortAsc: "Ordenar ascendente",
+    columnMenuSortDesc: "Ordenar descendente",
+    columnMenuFilter: "Filtrar",
+    columnMenuHideColumn: "Ocultar columna",
+    columnMenuShowColumns: "Mostrar columnas",
+    columnMenuManageColumns: "Administrar columnas",
+    filterPanelInputPlaceholder: "Valor del filtro",
+    filterOperatorContains: "Contiene",
+    filterOperatorDoesNotContain: "No contiene",
+    filterOperatorEquals: "Igual a",
+    filterOperatorDoesNotEqual: "Distinto de",
+    filterOperatorStartsWith: "Empieza con",
+    filterOperatorEndsWith: "Termina con",
+    filterOperatorIsAnyOf: "Es uno de",
+    filterOperatorIs: "Es",
+    filterOperatorNot: "No es",
+    filterOperatorAfter: "Después de",
+    filterOperatorOnOrAfter: "En o después de",
+    filterOperatorBefore: "Antes de",
+    filterOperatorOnOrBefore: "En o antes de",
+    filterOperatorIsEmpty: "Está vacío",
+    filterOperatorIsNotEmpty: "No está vacío",
+    noResultsOverlayLabel: "Sin resultados",
+    errorOverlayDefaultLabel: "Ha ocurrido un error.",
+    loadingOverlayLabel: "Cargando...",
+    filterPanelInputLabel: "Valor",
+    filterPanelColumns: "Columnas",
+    filterPanelOperators: "Operadores",
+    filterPanelAddFilter: "Agregar filtro",
+    filterPanelDeleteIconLabel: "Eliminar",
+    filterPanelLogicOperator: "Operador lógico",
+    filterPanelOperatorAnd: "Y",
+    filterPanelOperatorOr: "O",
+    toolbarExport: "Exportar",
+    toolbarExportLabel: "Exportar",
+    toolbarExportCSV: "Descargar como CSV",
+    toolbarExportPrint: "Imprimir",
+    toolbarQuickFilterPlaceholder: "Buscar…",
+    toolbarQuickFilterLabel: "Filtro rápido",
+    toolbarQuickFilterDeleteIconLabel: "Limpiar",    
+    MuiTablePagination: {
+      labelDisplayedRows: ({ from, to, count }) =>
+        `${from}–${to} de ${count !== -1 ? count : `más de ${to}`}`,
+      labelRowsPerPage: "Filas por página",
+      firstAriaLabel: "Primera página",
+      previousAriaLabel: "Página anterior",
+      nextAriaLabel: "Página siguiente",
+      lastAriaLabel: "Última página",
+    },
+  };
+
   return (
     <>
       <Box sx={{ height: 400, width: "100%" }}>
@@ -262,6 +349,7 @@ const EliminarPuntoCuenta = () => {
         <DataGrid
           rows={documentos}
           columns={columns}
+          localeText={spanishLocale}
           initialState={{
             pagination: {
               paginationModel: {
@@ -270,13 +358,13 @@ const EliminarPuntoCuenta = () => {
             },
           }}
           pageSizeOptions={[5]}
-          checkboxSelection
+          //checkboxSelection
           disableRowSelectionOnClick
         />
       </Box>
 
       <Modal open={open} onClose={handleClose}>
-        <Box sx={styleModal}>
+        <Box sx={style}>
           <Box
             display="flex"
             justifyContent="space-between"
@@ -339,4 +427,4 @@ const EliminarPuntoCuenta = () => {
   );
 };
 
-export default EliminarPuntoCuenta;
+export default BuscarPuntoCuenta;

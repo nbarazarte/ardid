@@ -18,7 +18,6 @@ const mainListItems = [
   { text: "Inicio", icon: <HomeRoundedIcon />, ruta: "/inicio" },
   { text: "Guardar", icon: <SaveIcon />, ruta: "/guardar" },
   { text: "Buscar", icon: <PlagiarismIcon />, ruta: "/buscar" },
-  /* { text: "Eliminar", icon: <DeleteForeverIcon />, ruta: "/eliminar" }, */
   { text: "Tutorial", icon: <SchoolIcon />, ruta: "/tutorial" }, //Esta ruta no existe, solo la puse para seguir la lógica
 ];
 

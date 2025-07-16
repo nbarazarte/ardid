@@ -161,10 +161,20 @@ router.post(
 
       const rutaRelativa = `/var/www/uploads/${archivo.filename}`;
 
+      const ano = fecha_documento.slice(0, 4);
+      //Busco el correlativo del tipo de documento y año
+      let correlativo = await pool.query(
+        'SELECT id, id_tipo, ano, correlativo FROM "puntoCuenta".correlativos WHERE ano = $1 and id_tipo = $2',
+        [ano, tipo_id]
+      );
+      //completo con ceros a la izquierda el correlativo para que sea de 4 digitos
+      let numCorrelativo = correlativo.rows[0].correlativo
+        .toString()
+        .padStart(4, "0");
       const result = await pool.query(
         `INSERT INTO "puntoCuenta".documentos 
-        (str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion, fecha_documento, usuario_id) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7) 
+        (str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion, fecha_documento, usuario_id, correlativo) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) 
        RETURNING *`,
         [
           str_titulo,
@@ -174,7 +184,14 @@ router.post(
           str_descripcion,
           fecha_documento,
           usuario_id,
+          ano + "-" + numCorrelativo,
         ]
+      );
+
+      // Actualizo el correlativo en la base de datos al siguiente valor
+      await pool.query(
+        `UPDATE "puntoCuenta".correlativos SET correlativo=correlativo + 1 WHERE id_tipo=$1 and ano=$2`,
+        [tipo_id, ano]
       );
 
       res.status(201).json(result.rows[0]);
@@ -189,7 +206,7 @@ router.post(
 router.get("/documentos", async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT id, titulo, tipo, estatus, ubicacion, descripcion, fecha_documento, usuario FROM "puntoCuenta".view_documentos order by id desc'
+      'SELECT * FROM "puntoCuenta".view_documentos order by id desc'
     );
 
     res.json(result.rows);

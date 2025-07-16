@@ -7,9 +7,8 @@ import { useLocation } from "react-router-dom";
 
 //Páginas que forman la lógica de negocio de la aplicación:
 import Inicio from "../../businessLogic/Inicio";
-import GuardarPuntoCuenta from "../../businessLogic/GuardarPuntoCuenta";
-import BuscarPuntoCuenta from "../../businessLogic/BuscarPuntoCuenta";
-import EliminarPuntoCuenta from "../../businessLogic/EliminarPuntoCuenta";
+import CrearDocumento from "../../businessLogic/CrearDocumento";
+import BuscarDocumento from "../../businessLogic/BuscarDocumento";
 
 export default function MainGrid() {
   const location = useLocation();
@@ -38,9 +37,8 @@ export default function MainGrid() {
       >
         {/* Aquí se renderizan las páginas segun la ruta que se este mostrando */}
         {location.pathname == "/inicio" && <Inicio />}
-        {location.pathname == "/guardar" && <GuardarPuntoCuenta />}
-        {location.pathname == "/buscar" && <BuscarPuntoCuenta />}
-        {location.pathname == "/eliminar" && <EliminarPuntoCuenta />}
+        {location.pathname == "/guardar" && <CrearDocumento />}
+        {location.pathname == "/buscar" && <BuscarDocumento />}
       </Grid>
 
       <Copyright sx={{ my: 4 }} />
