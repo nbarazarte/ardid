@@ -232,7 +232,7 @@ const BuscarPuntoCuenta = () => {
 
                 <Tooltip title="Anexar documento" arrow>
                   <button
-                    onClick={() => handleOpenAnexar()}
+                    onClick={() => handleOpenAnexar(params.row)}
                     className="text-orange-500 hover:underline"
                   >
                     <AddToPhotosIcon fontSize="small" />
@@ -264,7 +264,9 @@ const BuscarPuntoCuenta = () => {
 
   const handleClose = () => setOpen(false);
 
-  const handleOpenAnexar = () => {
+  const handleOpenAnexar = (doc) => {
+    //console.log("Documento a anexar:", doc);
+    setSelectedDoc(doc);
     setOpenAnexar(true);
   };
 
@@ -419,7 +421,7 @@ const BuscarPuntoCuenta = () => {
             </IconButton>
           </Box>
           <Box mt={2} height="90%">
-            <AnexarDocumento />
+            <AnexarDocumento selectedDoc={selectedDoc}/>
           </Box>
         </Box>
       </Modal>

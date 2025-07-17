@@ -40,7 +40,11 @@ const VisuallyHiddenInput = styled("input")({
   width: 1,
 });
 
-const GuardarPuntoCuenta = () => {
+const AnexarDocumento = ({selectedDoc}) => {
+
+  console.log("Documento a anexar en Anexar:", selectedDoc);
+  
+
   const navigate = useNavigate();
   const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
   const url = direccion;
@@ -420,4 +424,4 @@ const GuardarPuntoCuenta = () => {
   );
 };
 
-export default GuardarPuntoCuenta;
+export default AnexarDocumento;
