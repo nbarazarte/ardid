@@ -19,6 +19,7 @@ import ErrorForm from "../../assets/LottieFiles/Animation - 1751622035697.json";
 import SuccessForm from "../../assets/LottieFiles/Animation - 1751743150975.json";
 import FileUploaded from "../../assets/LottieFiles/Animation - 1751744696926.json";
 import FileTransfer from "../../assets/LottieFiles/Animation - 1751809722641.json";
+import Loading from "../../assets/LottieFiles/AI loading.json";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import FormLabel from "@mui/material/FormLabel";
@@ -40,24 +41,23 @@ const VisuallyHiddenInput = styled("input")({
   width: 1,
 });
 
-const AnexarDocumento = ({selectedDoc}) => {
-
-  console.log("Documento a anexar en Anexar:", selectedDoc);
-  
-
+const AnexarDocumento = ({ selectedDoc }) => {
   const navigate = useNavigate();
   const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
   const url = direccion;
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
   const headers = { Authorization: `Bearer ${tokenApi}` };
 
-  const [titulo, setTitulo] = useState("");
-  const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [titulo, setTitulo] = useState(selectedDoc?.titulo);
+  const [status, setStatus] = useState(selectedDoc?.estatus_id);
   const [estatus, setEstatus] = useState([]);
-  const [tipoDocumento, setTipoDocumento] = useState("");
+  const [tipoDocumento, setTipoDocumento] = useState(selectedDoc?.tipo_id);
   const [documentos, setDocumentos] = useState([]);
-  const [fechaCreacion, setFechaCreacion] = useState(null);
-  const [descripcion, setDescripcion] = useState("");
+  const [fechaCreacion, setFechaCreacion] = useState(
+    selectedDoc?.fecha_documento
+  );
+  const [descripcion, setDescripcion] = useState(selectedDoc?.descripcion);
   const [archivo, setArchivo] = useState(false);
   const [formErrors, setFormErrors] = useState(false);
   const [mensajesError, setMensajesError] = useState([]);
@@ -88,6 +88,7 @@ const AnexarDocumento = ({selectedDoc}) => {
 
         setDocumentos(tipo_documento.data);
         setEstatus(estatus_documentos.data);
+        setLoading(false);
       } catch (error) {
         console.log(error);
       }
@@ -159,6 +160,7 @@ const AnexarDocumento = ({selectedDoc}) => {
 
     try {
       setIsLoading(true); // Inicia el loading
+      console.log("Documento a anexar en Anexar:", selectedDoc);
 
       const formData = new FormData();
       formData.append("archivo", archivo[0]);
@@ -174,7 +176,7 @@ const AnexarDocumento = ({selectedDoc}) => {
 
       // Ejecuta ambas promesas en paralelo
       const [guardar] = await Promise.all([
-        axios.post(`${url}documentos/upload`, formData, {
+        axios.post(`${url}anexarDocumentos/upload`, formData, {
           headers: {
             "Content-Type": "multipart/form-data",
             Authorization: `Bearer ${tokenApi}`,
@@ -197,229 +199,242 @@ const AnexarDocumento = ({selectedDoc}) => {
 
   return (
     <>
-      <Box
-        component="form"
-        onSubmit={handleSubmit}
-        //sx={{ "& .MuiTextField-root": { m: 1, width: "25ch" } }}
-        sx={{ "& .MuiTextField-root": { m: 1, width: "100%" } }}
-        /* sx={{
+      {loading == false ? (
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          //sx={{ "& .MuiTextField-root": { m: 1, width: "25ch" } }}
+          sx={{ "& .MuiTextField-root": { m: 1, width: "100%" } }}
+          /* sx={{
                 display: "flex",
                 flexDirection: "column",
                 width: "100%",
                 gap: 2,
               }} */
 
-        noValidate
-        autoComplete="off"
-        className="w-full flex justify-center items-center bg-transparent"
-      >
-        <div className="w-full max-w-4xl pt-6 pb-6">
-          {formErrors && (
-            <>
-              <div className="flex flex-row gap-2">
-                <Lottie
-                  animationData={ErrorForm}
-                  loop={true}
-                  style={{ width: "20px", height: "20px" }}
-                />
-                <p className="text-base font-extralight text-red-500">
-                  Faltan los siguientes campos:
-                </p>
-              </div>
-
-              <ul className="text-sm text-left mb-6 font-extralight text-red-500">
-                {mensajesError.map((mensaje, index) => (
-                  <li key={index}>{mensaje}</li>
-                ))}
-              </ul>
-            </>
-          )}
-
-          {isLoading && (
-            <div className="flex flex-col items-center justify-center w-full px-4">
-              <Lottie
-                animationData={FileTransfer}
-                loop={true}
-                style={{ width: "100%", maxWidth: "460px" }}
-              />
-              <p className="text-2xl text-gray-500 mt-0 text-center">
-                Transfiriendo documento...
-              </p>
-            </div>
-          )}
-
-          {formSuccess && (
-            <div className="flex flex-col justify-center items-center gap-3">
-              <div className="flex flex-row gap-2 justify-center">
-                <Lottie
-                  animationData={SuccessForm}
-                  loop={true}
-                  style={{ width: "30px", height: "30px" }}
-                />
-                <p className="text-2xl font-extralight text-green-500">
-                  {formSuccessMessage}
-                </p>
-              </div>
-
-              <Lottie
-                animationData={FileUploaded}
-                loop={true}
-                style={{ width: "200px", height: "200px" }}
-              />
-
-              <Button
-                type="button"
-                variant="contained"
-                onClick={() => (window.location.href = "/guardar")}
-                className="w-60"
-              >
-                Guardar otro documento
-              </Button>
-            </div>
-          )}
-
-          {!formSuccess && !isLoading && (
-            <>
-              <p className="text-base text-left mb-6 font-semibold">
-                Datos del documento
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <FormControl variant="outlined" sx={{ m: 1, minWidth: 120 }}>
-                  <TextField
-                    id="titulo"
-                    name="titulo"
-                    placeholder="Título del documento"
-                    defaultValue=""
-                    //variant="outlined"
-                    //autoFocus
-                    required
-                    fullWidth
-                    onChange={(e) => setTitulo(e.target.value)}
+          noValidate
+          autoComplete="off"
+          className="w-full flex justify-center items-center bg-transparent"
+        >
+          <div className="w-full max-w-4xl pt-6 pb-6">
+            {formErrors && (
+              <>
+                <div className="flex flex-row gap-2">
+                  <Lottie
+                    animationData={ErrorForm}
+                    loop={true}
+                    style={{ width: "20px", height: "20px" }}
                   />
-                </FormControl>
-                <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
-                  <InputLabel id="tipo-label">Tipo de documento</InputLabel>
-                  <Select
-                    labelId="tipo-label"
-                    id="tipo"
-                    name="tipo"
-                    value={tipoDocumento}
-                    onChange={handleChangeTipoDocumento}
-                  >
-                    <MenuItem value="">
-                      <em>Seleccione</em>
-                    </MenuItem>
-                    {documentos.map((option) => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.str_nombre}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                  <p className="text-base font-extralight text-red-500">
+                    Faltan los siguientes campos:
+                  </p>
+                </div>
 
-                <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
-                  <InputLabel id="tipo-label">Estatus del documento</InputLabel>
-                  <Select
-                    labelId="tipo-label"
-                    id="estatus"
-                    name="estatus"
-                    value={status}
-                    onChange={handleChangeEstatus}
-                  >
-                    <MenuItem value="">
-                      <em>Seleccione</em>
-                    </MenuItem>
-                    {estatus.map((option) => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.str_nombre}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                <ul className="text-sm text-left mb-6 font-extralight text-red-500">
+                  {mensajesError.map((mensaje, index) => (
+                    <li key={index}>{mensaje}</li>
+                  ))}
+                </ul>
+              </>
+            )}
 
-                <LocalizationProvider
-                  dateAdapter={AdapterDayjs}
-                  adapterLocale="es"
-                >
-                  <DemoContainer components={["DatePicker"]}>
-                    <DatePicker
-                      format="DD-MM-YYYY"
-                      required
-                      id="fechaCreacion"
-                      name="fechaCreacion"
-                      label="Fecha del Documento"
-                      onChange={(newValue) =>
-                        setFechaCreacion(newValue?.format("YYYY-MM-DD"))
-                      }
-                    />
-                  </DemoContainer>
-                </LocalizationProvider>
+            {isLoading && (
+              <div className="flex flex-col items-center justify-center w-full px-4">
+                <Lottie
+                  animationData={FileTransfer}
+                  loop={true}
+                  style={{ width: "100%", maxWidth: "460px" }}
+                />
+                <p className="text-2xl text-gray-500 mt-0 text-center">
+                  Transfiriendo documento...
+                </p>
+              </div>
+            )}
+
+            {formSuccess && (
+              <div className="flex flex-col justify-center items-center gap-3">
+                <div className="flex flex-row gap-2 justify-center">
+                  <Lottie
+                    animationData={SuccessForm}
+                    loop={true}
+                    style={{ width: "30px", height: "30px" }}
+                  />
+                  <p className="text-2xl font-extralight text-green-500">
+                    {formSuccessMessage}
+                  </p>
+                </div>
+
+                <Lottie
+                  animationData={FileUploaded}
+                  loop={true}
+                  style={{ width: "200px", height: "200px" }}
+                />
 
                 <Button
-                  component="label"
-                  role={undefined}
+                  type="button"
                   variant="contained"
-                  tabIndex={-1}
-                  startIcon={<CloudUploadIcon />}
+                  onClick={() => (window.location.href = "/guardar")}
+                  className="w-60"
                 >
-                  Seleccione un archivo
-                  <VisuallyHiddenInput
-                    required
-                    id="archivo"
-                    name="archivo"
-                    type="file"
-                    //accept=".pdf,.jpg,.jpeg,.png"
-                    accept=".pdf"
-                    onChange={(e) => {
-                      const file = e.target.files[0];
-                      const tiposPermitidos = [
-                        "application/pdf",
-                        //"image/jpeg",
-                        //"image/png",
-                      ];
-                      if (file && !tiposPermitidos.includes(file.type)) {
-                        alert(
-                          "Tipo de archivo no permitido. Solo PDF, JPG o PNG."
-                        );
-                        return;
-                      }
-                      setArchivo(e.target.files);
-                    }}
-                    multiple
-                  />
+                  Guardar otro documento
                 </Button>
-
-                {/* Centrado del Textarea */}
-                <div className="md:col-span-3 flex justify-center">
-                  <TextareaAutosize
-                    required
-                    id="descripcion"
-                    name="descripcion"
-                    maxRows={6}
-                    aria-label="maximum height"
-                    placeholder="Descripción del documento"
-                    defaultValue=""
-                    //style={{ width: 600 }}
-                    className="border p-2 rounded w-full"
-                    onChange={(e) => setDescripcion(e.target.value)}
-                  />
-                </div>
               </div>
+            )}
 
-              <Stack
-                spacing={2}
-                direction="row"
-                className="justify-center pt-6"
-              >
-                <Button type="submit" variant="contained">
-                  Guardar
-                </Button>
-              </Stack>
-            </>
-          )}
+            {!formSuccess && !isLoading && (
+              <>
+                <p className="text-base text-left mb-6 font-semibold">
+                  Datos del documento
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <FormControl variant="outlined" sx={{ m: 1, minWidth: 120 }}>
+                    <TextField
+                      id="titulo"
+                      name="titulo"
+                      placeholder="Título del documento"
+                      defaultValue={titulo}
+                      //variant="outlined"
+                      //autoFocus
+                      required
+                      fullWidth
+                      onChange={(e) => setTitulo(e.target.value)}
+                    />
+                  </FormControl>
+                  <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
+                    <InputLabel id="tipo-label">Tipo de documento</InputLabel>
+                    <Select
+                      labelId="tipo-label"
+                      id="tipo"
+                      name="tipo"
+                      value={tipoDocumento}
+                      onChange={handleChangeTipoDocumento}
+                    >
+                      <MenuItem value="">
+                        <em>Seleccione</em>
+                      </MenuItem>
+                      {documentos.map((option) => (
+                        <MenuItem key={option.id} value={option.id}>
+                          {option.str_nombre}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+
+                  <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
+                    <InputLabel id="tipo-label">
+                      Estatus del documento
+                    </InputLabel>
+                    <Select
+                      labelId="tipo-label"
+                      id="estatus"
+                      name="estatus"
+                      value={status}
+                      onChange={handleChangeEstatus}
+                    >
+                      <MenuItem value="">
+                        <em>Seleccione</em>
+                      </MenuItem>
+                      {estatus.map((option) => (
+                        <MenuItem key={option.id} value={option.id}>
+                          {option.str_nombre}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+
+                  <LocalizationProvider
+                    dateAdapter={AdapterDayjs}
+                    adapterLocale="es"
+                  >
+                    <DemoContainer components={["DatePicker"]}>
+                      <DatePicker
+                        format="DD-MM-YYYY"
+                        required
+                        id="fechaCreacion"
+                        name="fechaCreacion"
+                        label="Fecha del Documento"
+                        value={fechaCreacion ? dayjs(fechaCreacion) : null}
+                        onChange={(newValue) =>
+                          setFechaCreacion(newValue?.format("YYYY-MM-DD"))
+                        }
+                      />
+                    </DemoContainer>
+                  </LocalizationProvider>
+
+                  <Button
+                    component="label"
+                    role={undefined}
+                    variant="contained"
+                    tabIndex={-1}
+                    startIcon={<CloudUploadIcon />}
+                  >
+                    Seleccione un archivo
+                    <VisuallyHiddenInput
+                      required
+                      id="archivo"
+                      name="archivo"
+                      type="file"
+                      //accept=".pdf,.jpg,.jpeg,.png"
+                      accept=".pdf"
+                      onChange={(e) => {
+                        const file = e.target.files[0];
+                        const tiposPermitidos = [
+                          "application/pdf",
+                          //"image/jpeg",
+                          //"image/png",
+                        ];
+                        if (file && !tiposPermitidos.includes(file.type)) {
+                          alert(
+                            "Tipo de archivo no permitido. Solo PDF, JPG o PNG."
+                          );
+                          return;
+                        }
+                        setArchivo(e.target.files);
+                      }}
+                      multiple
+                    />
+                  </Button>
+
+                  {/* Centrado del Textarea */}
+                  <div className="md:col-span-3 flex justify-center">
+                    <TextareaAutosize
+                      required
+                      id="descripcion"
+                      name="descripcion"
+                      maxRows={6}
+                      aria-label="maximum height"
+                      placeholder="Descripción del documento"
+                      defaultValue={descripcion}
+                      //style={{ width: 600 }}
+                      className="border p-2 rounded w-full"
+                      onChange={(e) => setDescripcion(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <Stack
+                  spacing={2}
+                  direction="row"
+                  className="justify-center pt-6"
+                >
+                  <Button type="submit" variant="contained">
+                    Guardar
+                  </Button>
+                </Stack>
+              </>
+            )}
+          </div>
+        </Box>
+      ) : (
+        <div className="flex flex-col items-center justify-center">
+          <Lottie
+            animationData={Loading}
+            loop={true}
+            style={{ width: "20%", height: "20%" }}
+          />
         </div>
-      </Box>
+      )}
     </>
   );
 };

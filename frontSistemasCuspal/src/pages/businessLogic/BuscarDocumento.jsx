@@ -92,7 +92,7 @@ const BuscarPuntoCuenta = () => {
       setOpenDeleteModal(false);
       setSelectedDoc(null);
       handleCloseDeleteModal();
-      window.location.href = "/buscar";
+      window.location.href = "/ardid/buscar";
     } catch (error) {
       console.error("Error al eliminar:", error);
     }
@@ -182,7 +182,7 @@ const BuscarPuntoCuenta = () => {
       width: 200,
     },
     {
-      field: "ubicacion",
+      field: "str_ruta_archivo",
       headerName: "Acciones",
       sortable: false,
       width: 200,

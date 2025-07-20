@@ -136,7 +136,7 @@ export default function SignUp(props) {
       localStorage.setItem("userEmail", response.data.email);
       dispatch(setUsuarioId(response.data.id));
       //navigate("/inicio");
-      window.location.href = "/inicio";
+      window.location.href = `/${import.meta.env.REACT_APP_PREFIJO}/inicio`;
     } catch (err) {
       setError("Error en el registro");
       setSuccess("");

@@ -139,7 +139,7 @@ router.get("/datos_maestro", async (req, res) => {
   }
 });
 
-// Guardar un nuevo documento
+// Guardar un documento
 router.post(
   "/documentos/upload",
   upload.single("archivo"),
@@ -173,14 +173,13 @@ router.post(
         .padStart(4, "0");
       const result = await pool.query(
         `INSERT INTO "puntoCuenta".documentos 
-        (str_titulo, tipo_id, estatus_id, str_ruta_archivo, str_descripcion, fecha_documento, usuario_id, correlativo) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) 
+        (str_titulo, tipo_id, estatus_id, str_descripcion, fecha_documento, usuario_id, correlativo) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7) 
        RETURNING *`,
         [
           str_titulo,
           tipo_id,
           estatus_id,
-          rutaRelativa,
           str_descripcion,
           fecha_documento,
           usuario_id,
@@ -188,10 +187,49 @@ router.post(
         ]
       );
 
+      //Guardo la ruta del archivo en esta tabla:
+      const archivos = await pool.query(
+        `INSERT INTO "puntoCuenta".documento_archivos(documento_id, str_ruta_archivo)
+       VALUES ($1, $2) 
+       RETURNING *`,
+        [result.rows[0].id, rutaRelativa]
+      );
+
       // Actualizo el correlativo en la base de datos al siguiente valor
       await pool.query(
         `UPDATE "puntoCuenta".correlativos SET correlativo=correlativo + 1 WHERE id_tipo=$1 and ano=$2`,
         [tipo_id, ano]
+      );
+
+      res.status(201).json(result.rows[0]);
+    } catch (err) {
+      console.error("Error al subir documento:", err.message);
+      res.status(500).send("Error en el servidor al subir el documento");
+    }
+  }
+);
+
+//Anexar un documento
+router.post(
+  "/anexarDocumentos/upload",
+  upload.single("archivo"),
+  async (req, res) => {
+    try {
+      const { id } = req.body;
+      const archivo = req.file;
+
+      if (!archivo) {
+        return res.status(400).send("Archivo inválido o no enviado");
+      }
+
+      const rutaRelativa = `/var/www/uploads/${archivo.filename}`;
+
+      //Guardo la ruta del archivo en esta tabla:
+      const archivos = await pool.query(
+        `INSERT INTO "puntoCuenta".documento_archivos(documento_id, str_ruta_archivo)
+       VALUES ($1, $2) 
+       RETURNING *`,
+        [id, rutaRelativa]
       );
 
       res.status(201).json(result.rows[0]);

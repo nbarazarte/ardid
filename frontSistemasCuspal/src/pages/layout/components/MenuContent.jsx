@@ -15,9 +15,21 @@ import { useNavigate } from "react-router-dom";
 import { useTour } from "@reactour/tour";
 
 const mainListItems = [
-  { text: "Inicio", icon: <HomeRoundedIcon />, ruta: "/inicio" },
-  { text: "Guardar", icon: <SaveIcon />, ruta: "/guardar" },
-  { text: "Buscar", icon: <PlagiarismIcon />, ruta: "/buscar" },
+  {
+    text: "Inicio",
+    icon: <HomeRoundedIcon />,
+    ruta: `/${import.meta.env.REACT_APP_PREFIJO}/inicio`,
+  },
+  {
+    text: "Guardar",
+    icon: <SaveIcon />,
+    ruta: `/${import.meta.env.REACT_APP_PREFIJO}/guardar`,
+  },
+  {
+    text: "Buscar",
+    icon: <PlagiarismIcon />,
+    ruta: `/${import.meta.env.REACT_APP_PREFIJO}/buscar`,
+  },
   { text: "Tutorial", icon: <SchoolIcon />, ruta: "/tutorial" }, //Esta ruta no existe, solo la puse para seguir la lógica
 ];
 

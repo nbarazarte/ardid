@@ -18,7 +18,7 @@ const handleLogout = async (navigate) => {
     console.log("Error en el inicio de sesión");
   }
 
-  navigate("/");
+  navigate(`/`);
 };
 
 export { handleLogout };
