@@ -254,6 +254,23 @@ router.get("/documentos", async (req, res) => {
   }
 });
 
+// Obtener todos los archivos asociados a un documento
+router.get("/archivos_documentos", async (req, res) => {
+  try {
+    const { documento_id } = req.query;
+
+    let result = await pool.query(
+      'SELECT * FROM "puntoCuenta".documento_archivos where documento_id = $1',
+      [documento_id]
+    );
+
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Error en el servidor");
+  }
+});
+
 // Eliminar un documento y su archivo asociado
 router.delete("/documentos/:id", async (req, res) => {
   const { id } = req.params;

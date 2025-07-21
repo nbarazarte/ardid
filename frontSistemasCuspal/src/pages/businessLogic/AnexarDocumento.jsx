@@ -65,6 +65,7 @@ const AnexarDocumento = ({ selectedDoc }) => {
   const [formSuccess, setFormSuccess] = useState(false);
   const [formSuccessMessage, setFormSuccessMessage] = useState();
   const [isLoading, setIsLoading] = useState(false);
+  const [fileList, setFileList] = useState([]);
 
   // Seleccionar estados desde Redux
   const usuarioId = useSelector((state) => state.plantilla.usuarioId);
@@ -86,8 +87,16 @@ const AnexarDocumento = ({ selectedDoc }) => {
           },
         });
 
+        const archivos = await axios.get(`${url}archivos_documentos`, {
+          headers,
+          params: {
+            documento_id: selectedDoc?.id,
+          },
+        });
+
         setDocumentos(tipo_documento.data);
         setEstatus(estatus_documentos.data);
+        setFileList(archivos.data)
         setLoading(false);
       } catch (error) {
         console.log(error);
