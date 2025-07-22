@@ -128,7 +128,7 @@ router.get("/datos_maestro", async (req, res) => {
     const { str_tipo } = req.query;
 
     const result = await pool.query(
-      'SELECT id, str_nombre	FROM "puntoCuenta".datos_maestro where str_tipo = $1 ORDER BY id DESC',
+      'SELECT id, str_nombre	FROM "ardid".datos_maestro where str_tipo = $1 ORDER BY id DESC',
       [str_tipo]
     );
 
@@ -164,7 +164,7 @@ router.post(
       const ano = fecha_documento.slice(0, 4);
       //Busco el correlativo del tipo de documento y año
       let correlativo = await pool.query(
-        'SELECT id, id_tipo, ano, correlativo FROM "puntoCuenta".correlativos WHERE ano = $1 and id_tipo = $2',
+        'SELECT id, id_tipo, ano, correlativo FROM "ardid".correlativos WHERE ano = $1 and id_tipo = $2',
         [ano, tipo_id]
       );
       //completo con ceros a la izquierda el correlativo para que sea de 4 digitos
@@ -172,14 +172,13 @@ router.post(
         .toString()
         .padStart(4, "0");
       const result = await pool.query(
-        `INSERT INTO "puntoCuenta".documentos 
-        (str_titulo, tipo_id, estatus_id, str_descripcion, fecha_documento, usuario_id, correlativo) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7) 
+        `INSERT INTO "ardid".documentos 
+        (str_titulo, tipo_id, str_descripcion, fecha_documento, usuario_id, correlativo) 
+       VALUES ($1, $2, $3, $4, $5, $6) 
        RETURNING *`,
         [
           str_titulo,
           tipo_id,
-          estatus_id,
           str_descripcion,
           fecha_documento,
           usuario_id,
@@ -189,15 +188,15 @@ router.post(
 
       //Guardo la ruta del archivo en esta tabla:
       const archivos = await pool.query(
-        `INSERT INTO "puntoCuenta".documento_archivos(documento_id, str_ruta_archivo)
-       VALUES ($1, $2) 
+        `INSERT INTO "ardid".documento_archivos(documento_id, estatus_id, str_ruta_archivo)
+       VALUES ($1, $2, $3) 
        RETURNING *`,
-        [result.rows[0].id, rutaRelativa]
+        [result.rows[0].id, estatus_id, rutaRelativa]
       );
 
       // Actualizo el correlativo en la base de datos al siguiente valor
       await pool.query(
-        `UPDATE "puntoCuenta".correlativos SET correlativo=correlativo + 1 WHERE id_tipo=$1 and ano=$2`,
+        `UPDATE "ardid".correlativos SET correlativo=correlativo + 1 WHERE id_tipo=$1 and ano=$2`,
         [tipo_id, ano]
       );
 
@@ -215,8 +214,10 @@ router.post(
   upload.single("archivo"),
   async (req, res) => {
     try {
-      const { id } = req.body;
+      const { documento_id, estatus_id } = req.body;
       const archivo = req.file;
+
+      console.log(documento_id, estatus_id);
 
       if (!archivo) {
         return res.status(400).send("Archivo inválido o no enviado");
@@ -226,10 +227,10 @@ router.post(
 
       //Guardo la ruta del archivo en esta tabla:
       const archivos = await pool.query(
-        `INSERT INTO "puntoCuenta".documento_archivos(documento_id, str_ruta_archivo)
-       VALUES ($1, $2) 
+        `INSERT INTO "ardid".documento_archivos(documento_id, estatus_id, str_ruta_archivo)
+       VALUES ($1, $2, $3) 
        RETURNING *`,
-        [id, rutaRelativa]
+        [documento_id, estatus_id, rutaRelativa]
       );
 
       res.status(201).json(result.rows[0]);
@@ -244,7 +245,7 @@ router.post(
 router.get("/documentos", async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT * FROM "puntoCuenta".view_documentos order by id desc'
+      'SELECT * FROM "ardid".view_documentos order by id desc'
     );
 
     res.json(result.rows);
@@ -260,7 +261,7 @@ router.get("/archivos_documentos", async (req, res) => {
     const { documento_id } = req.query;
 
     let result = await pool.query(
-      'SELECT * FROM "puntoCuenta".documento_archivos where documento_id = $1',
+      'SELECT * FROM "ardid".view_documentos_archivos where documento_id = $1',
       [documento_id]
     );
 
@@ -278,7 +279,7 @@ router.delete("/documentos/:id", async (req, res) => {
   try {
     // 1. Obtener la ruta del archivo desde la base de datos
     const result = await pool.query(
-      'SELECT str_ruta_archivo FROM "puntoCuenta".documentos WHERE id = $1',
+      'SELECT str_ruta_archivo FROM "ardid".view_documentos WHERE id = $1',
       [id]
     );
 
@@ -296,9 +297,7 @@ router.delete("/documentos/:id", async (req, res) => {
     }
 
     // 3. Eliminar el registro de la base de datos
-    await pool.query('DELETE FROM "puntoCuenta".documentos WHERE id = $1', [
-      id,
-    ]);
+    await pool.query('DELETE FROM "ardid".documentos WHERE id = $1', [id]);
 
     res.send("Documento eliminado correctamente");
   } catch (err) {

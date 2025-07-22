@@ -117,7 +117,7 @@ const BuscarPuntoCuenta = () => {
   const [fileType, setFileType] = useState("");
 
   const columns = [
-    { field: "id", headerName: "ID", width: 90 },
+    //{ field: "id", headerName: "ID", width: 90 },
     { field: "correlativo", headerName: "Código", width: 90 },
     {
       field: "titulo",
@@ -421,7 +421,7 @@ const BuscarPuntoCuenta = () => {
             </IconButton>
           </Box>
           <Box mt={2} height="90%">
-            <AnexarDocumento selectedDoc={selectedDoc}/>
+            <AnexarDocumento selectedDoc={selectedDoc} />
           </Box>
         </Box>
       </Modal>

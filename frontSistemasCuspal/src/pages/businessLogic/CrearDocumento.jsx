@@ -266,7 +266,7 @@ const GuardarPuntoCuenta = () => {
               <Button
                 type="button"
                 variant="contained"
-                onClick={() => (window.location.href = "/guardar")}
+                onClick={() => (window.location.href = `/${import.meta.env.REACT_APP_PREFIJO}/guardar`)}
                 className="w-60"
               >
                 Guardar otro documento
