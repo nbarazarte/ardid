@@ -13,7 +13,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import TextareaAutosize from "@mui/material/TextareaAutosize";
 import { styled } from "@mui/material/styles";
-import Button from "@mui/material/Button";
+//import Button from "@mui/material/Button";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import AddToPhotosIcon from "@mui/icons-material/AddToPhotos";
@@ -42,8 +42,23 @@ import Paper from "@mui/material/Paper";
 import Draggable from "react-draggable";
 import dayjs from "dayjs";
 import "dayjs/locale/es"; // Importa el idioma español
+import { Modal, Typography, IconButton, Button } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 
 dayjs.locale("es"); // Establece español como idioma por defecto
+
+const style = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  width: "80%",
+  height: "80%",
+  bgcolor: "background.paper",
+  boxShadow: 24,
+  p: 2,
+  overflow: "auto",
+};
 
 function PaperComponent(props) {
   const nodeRef = useRef(null);
@@ -101,7 +116,10 @@ const AnexarDocumento = ({ selectedDoc }) => {
   const [openDialogo, setOpenDialogo] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState(null);
 
+  const [open, setOpen] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [fileType, setFileType] = useState("");
 
   const handleDeleteClick = (doc) => {
     setSelectedDocument(doc);
@@ -152,6 +170,14 @@ const AnexarDocumento = ({ selectedDoc }) => {
       width: 200,
       editable: true,
     },
+
+{
+      field: "fecha_creacion",
+      headerName: "Actualizado",
+      sortable: false,
+      width: 223,
+    },
+
     {
       field: "descripcion",
       headerName: "Descripción",
@@ -219,6 +245,15 @@ const AnexarDocumento = ({ selectedDoc }) => {
       },
     },
   ];
+
+  const handleOpen = (url) => {
+    console.log(url);
+
+    setPreviewUrl(url);
+    const extension = url.split(".").pop().toLowerCase();
+    setFileType(extension);
+    setOpen(true);
+  };
 
   useEffect(() => {
     const fetchDatosMaestro = async () => {
@@ -645,7 +680,7 @@ const AnexarDocumento = ({ selectedDoc }) => {
 
                 <Box sx={{ height: 400, width: "100%" }}>
                   <p className="text-base text-left mb-6 font-semibold">
-                    Lista de Archivos asociados al documento
+                    Lista de archivos asociados al documento
                   </p>
 
                   <DataGrid
@@ -704,6 +739,42 @@ const AnexarDocumento = ({ selectedDoc }) => {
           </DialogActions>
         </Dialog>
       </Fragment>
+
+      {/* Ver el documento */}
+      <Modal open={open} onClose={handleClose}>
+        <Box sx={style}>
+          <Box
+            display="flex"
+            justifyContent="space-between"
+            alignItems="center"
+          >
+            <Typography variant="h6">Vista previa del documento</Typography>
+            <IconButton onClick={handleClose}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+          <Box mt={2} height="90%">
+            {fileType === "pdf" ? (
+              <iframe
+                src={previewUrl}
+                width="100%"
+                height="100%"
+                title="Vista previa PDF"
+              />
+            ) : fileType.match(/(jpg|jpeg|png|gif|webp)/) ? (
+              <img
+                src={previewUrl}
+                alt="Vista previa"
+                style={{ maxWidth: "100%", maxHeight: "100%" }}
+              />
+            ) : (
+              <Typography variant="body2">
+                No se puede previsualizar este tipo de archivo.
+              </Typography>
+            )}
+          </Box>
+        </Box>
+      </Modal>
     </>
   );
 };

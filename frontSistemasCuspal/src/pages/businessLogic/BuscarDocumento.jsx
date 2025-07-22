@@ -209,7 +209,7 @@ const BuscarPuntoCuenta = () => {
                   </button>
                 </Tooltip>
 
-                <Tooltip title="Abrir documento" arrow>
+                {/* <Tooltip title="Abrir documento" arrow>
                   <button
                     onClick={() => handleOpen(previewUrl)}
                     className="text-blue-500 hover:underline"
@@ -228,7 +228,18 @@ const BuscarPuntoCuenta = () => {
                   >
                     <CloudDownloadIcon fontSize="small" />
                   </a>
+                </Tooltip> 
+                
+                <Tooltip title="Eliminar documento" arrow>
+                  <button
+                    onClick={() => handleDeleteClick(params.row)}
+                    className="text-red-600 hover:underline"
+                  >
+                    <DeleteForeverIcon fontSize="small" />
+                  </button>
                 </Tooltip>
+                
+                */}
 
                 <Tooltip title="Anexar documento" arrow>
                   <button
@@ -236,15 +247,6 @@ const BuscarPuntoCuenta = () => {
                     className="text-orange-500 hover:underline"
                   >
                     <AddToPhotosIcon fontSize="small" />
-                  </button>
-                </Tooltip>
-
-                <Tooltip title="Eliminar documento" arrow>
-                  <button
-                    onClick={() => handleDeleteClick(params.row)}
-                    className="text-red-600 hover:underline"
-                  >
-                    <DeleteForeverIcon fontSize="small" />
                   </button>
                 </Tooltip>
               </div>
