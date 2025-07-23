@@ -16,5 +16,6 @@ export default defineConfig({
   ],
   envPrefix: "REACT_APP_",
   //Si no se necesita un prefijo en la app se puede comentar la lina de abajo
-  base: `/${process.env.REACT_APP_PREFIJO}/`,
+  //base: `/${process.env.REACT_APP_PREFIJO}/`,
+  base: `/`,
 });

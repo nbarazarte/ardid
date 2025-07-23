@@ -18,17 +18,20 @@ const mainListItems = [
   {
     text: "Inicio",
     icon: <HomeRoundedIcon />,
-    ruta: `/${import.meta.env.REACT_APP_PREFIJO}/inicio`,
+    //ruta: `/${import.meta.env.REACT_APP_PREFIJO}/inicio`,
+    ruta: `/inicio`,
   },
   {
     text: "Guardar",
     icon: <SaveIcon />,
-    ruta: `/${import.meta.env.REACT_APP_PREFIJO}/guardar`,
+    //ruta: `/${import.meta.env.REACT_APP_PREFIJO}/guardar`,
+    ruta: `/guardar`,
   },
   {
     text: "Buscar",
     icon: <PlagiarismIcon />,
-    ruta: `/${import.meta.env.REACT_APP_PREFIJO}/buscar`,
+    //ruta: `/${import.meta.env.REACT_APP_PREFIJO}/buscar`,
+    ruta: `/buscar`,
   },
   { text: "Tutorial", icon: <SchoolIcon />, ruta: "/tutorial" }, //Esta ruta no existe, solo la puse para seguir la lógica
 ];

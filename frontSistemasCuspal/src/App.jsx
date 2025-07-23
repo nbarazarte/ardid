@@ -37,7 +37,8 @@ const RouteChangeTracker = () => {
 
 function App() {
   const token = localStorage.getItem("token");
-  const prefijo = `/${import.meta.env.REACT_APP_PREFIJO}/`
+  //const prefijo = `/${import.meta.env.REACT_APP_PREFIJO}/`
+  const prefijo = `/`
 
   return (
     <Router basename={prefijo}> {/* basename="/" */}
