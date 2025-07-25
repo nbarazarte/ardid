@@ -261,7 +261,9 @@ router.get("/archivos_documentos", async (req, res) => {
     const { documento_id } = req.query;
 
     let result = await pool.query(
-      'SELECT * FROM "ardid".view_documentos_archivos where documento_id = $1',
+      `select row_number() OVER (ORDER BY ar.id) AS id_row, ar.*  from (
+        SELECT * FROM "ardid".view_documentos_archivos where id = $1
+      ) as ar`,
       [documento_id]
     );
 

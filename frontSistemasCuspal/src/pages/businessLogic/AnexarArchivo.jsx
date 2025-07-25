@@ -1,6 +1,5 @@
 import { useEffect, useState, Fragment, useRef } from "react";
 import Box from "@mui/material/Box";
-import { DataGrid } from "@mui/x-data-grid";
 import Dialog from "@mui/material/Dialog";
 import TextField from "@mui/material/TextField";
 import InputLabel from "@mui/material/InputLabel";
@@ -13,22 +12,17 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import TextareaAutosize from "@mui/material/TextareaAutosize";
 import { styled } from "@mui/material/styles";
-//import Button from "@mui/material/Button";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
-import AddToPhotosIcon from "@mui/icons-material/AddToPhotos";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
-import PreviewIcon from "@mui/icons-material/Preview";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import Lottie from "lottie-react";
 import ErrorForm from "../../assets/LottieFiles/Animation - 1751622035697.json";
 import SuccessForm from "../../assets/LottieFiles/Animation - 1751743150975.json";
 import FileUploaded from "../../assets/LottieFiles/Animation - 1751744696926.json";
 import FileTransfer from "../../assets/LottieFiles/Animation - 1751809722641.json";
-import FileUploadedActa from "../../assets/LottieFiles/Animation - 1751744696926.json";
-import FileUploadedPunto from "../../assets/LottieFiles/Animation - 1751814764705.json";
 import Loading from "../../assets/LottieFiles/AI loading.json";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -36,7 +30,6 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
-import FormLabel from "@mui/material/FormLabel";
 import { useSelector } from "react-redux";
 import Paper from "@mui/material/Paper";
 import Draggable from "react-draggable";
@@ -44,6 +37,17 @@ import dayjs from "dayjs";
 import "dayjs/locale/es"; // Importa el idioma español
 import { Modal, Typography, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+
+function createData(name, calories, fat, carbs, protein) {
+  return { name, calories, fat, carbs, protein };
+}
 
 dayjs.locale("es"); // Establece español como idioma por defecto
 
@@ -85,8 +89,7 @@ const VisuallyHiddenInput = styled("input")({
   width: 1,
 });
 
-const AnexarDocumento = ({ selectedDoc }) => {
-  const navigate = useNavigate();
+const AnexarArchivo = ({ selectedDoc, modo }) => {
   const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
   const url = direccion;
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
@@ -145,7 +148,7 @@ const AnexarDocumento = ({ selectedDoc }) => {
       setOpenDeleteModal(false);
       setSelectedDocument(null);
 
-      window.location.href = "/ardid/buscar";
+      window.location.href = "/buscar";
     } catch (error) {
       console.error("Error al eliminar:", error);
     }
@@ -160,91 +163,6 @@ const AnexarDocumento = ({ selectedDoc }) => {
   const handleCloseDialogoEliminar = () => {
     handleConfirmDelete();
   };
-
-  const columns = [
-    { field: "id", headerName: "ID", width: 90 },
-    {
-      field: "estatus",
-      headerName: "Estatus",
-      //type: "number",
-      width: 200,
-      editable: true,
-    },
-
-{
-      field: "fecha_creacion",
-      headerName: "Actualizado",
-      sortable: false,
-      width: 223,
-    },
-
-    {
-      field: "descripcion",
-      headerName: "Descripción",
-      sortable: false,
-      width: 223,
-    },
-    {
-      field: "usuario",
-      headerName: "Subido por",
-      sortable: false,
-      width: 200,
-    },
-    {
-      field: "str_ruta_archivo",
-      headerName: "Acciones",
-      sortable: false,
-      width: 200,
-      renderCell: (params) => {
-        const fileUrl = params.value;
-        const fileName = fileUrl.split("/").pop();
-        const previewUrl = `${
-          import.meta.env.REACT_APP_URL_API_LOCAL_VER
-        }uploads/${fileName}`;
-        const downloadUrl = `${
-          import.meta.env.REACT_APP_URL_API_LOCAL
-        }descargar/${fileName}`;
-
-        return (
-          <div className="flex flex-col gap-1 items-center justify-center">
-            <div className="flex flex-row gap-2 items-center justify-center mt-2">
-              <div className="flex flex-row gap-2">
-                <Tooltip title="Abrir documento" arrow>
-                  <button
-                    onClick={() => handleOpen(previewUrl)}
-                    className="text-blue-500 hover:underline"
-                  >
-                    <PictureAsPdfIcon fontSize="small" />
-                  </button>
-                </Tooltip>
-
-                <Tooltip title="Descargar documento" arrow>
-                  <a
-                    href={downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    download={fileName}
-                    className="text-green-600 hover:underline"
-                  >
-                    <CloudDownloadIcon fontSize="small" />
-                  </a>
-                </Tooltip>
-
-                <Tooltip title="Eliminar documento" arrow>
-                  <button
-                    onClick={() => handleDeleteClick(params.row)}
-                    className="text-red-600 hover:underline"
-                  >
-                    <DeleteForeverIcon fontSize="small" />
-                  </button>
-                </Tooltip>
-              </div>
-            </div>
-          </div>
-        );
-      },
-    },
-  ];
 
   const handleOpen = (url) => {
     console.log(url);
@@ -282,6 +200,9 @@ const AnexarDocumento = ({ selectedDoc }) => {
 
         setDocumentos(tipo_documento.data);
         setEstatus(estatus_documentos.data);
+
+        console.log(archivos.data);
+
         setFileList(archivos.data);
         setLoading(false);
       } catch (error) {
@@ -393,65 +314,6 @@ const AnexarDocumento = ({ selectedDoc }) => {
     }
   };
 
-  const spanishLocale = {
-    noRowsLabel: "Sin filas",
-    toolbarDensity: "Densidad",
-    toolbarDensityLabel: "Densidad",
-    toolbarDensityCompact: "Compacto",
-    toolbarDensityStandard: "Estándar",
-    toolbarDensityComfortable: "Cómodo",
-    columnMenuUnsort: "Sin orden",
-    columnMenuSortAsc: "Ordenar ascendente",
-    columnMenuSortDesc: "Ordenar descendente",
-    columnMenuFilter: "Filtrar",
-    columnMenuHideColumn: "Ocultar columna",
-    columnMenuShowColumns: "Mostrar columnas",
-    columnMenuManageColumns: "Administrar columnas",
-    filterPanelInputPlaceholder: "Valor del filtro",
-    filterOperatorContains: "Contiene",
-    filterOperatorDoesNotContain: "No contiene",
-    filterOperatorEquals: "Igual a",
-    filterOperatorDoesNotEqual: "Distinto de",
-    filterOperatorStartsWith: "Empieza con",
-    filterOperatorEndsWith: "Termina con",
-    filterOperatorIsAnyOf: "Es uno de",
-    filterOperatorIs: "Es",
-    filterOperatorNot: "No es",
-    filterOperatorAfter: "Después de",
-    filterOperatorOnOrAfter: "En o después de",
-    filterOperatorBefore: "Antes de",
-    filterOperatorOnOrBefore: "En o antes de",
-    filterOperatorIsEmpty: "Está vacío",
-    filterOperatorIsNotEmpty: "No está vacío",
-    noResultsOverlayLabel: "Sin resultados",
-    errorOverlayDefaultLabel: "Ha ocurrido un error.",
-    loadingOverlayLabel: "Cargando...",
-    filterPanelInputLabel: "Valor",
-    filterPanelColumns: "Columnas",
-    filterPanelOperators: "Operadores",
-    filterPanelAddFilter: "Agregar filtro",
-    filterPanelDeleteIconLabel: "Eliminar",
-    filterPanelLogicOperator: "Operador lógico",
-    filterPanelOperatorAnd: "Y",
-    filterPanelOperatorOr: "O",
-    toolbarExport: "Exportar",
-    toolbarExportLabel: "Exportar",
-    toolbarExportCSV: "Descargar como CSV",
-    toolbarExportPrint: "Imprimir",
-    toolbarQuickFilterPlaceholder: "Buscar…",
-    toolbarQuickFilterLabel: "Filtro rápido",
-    toolbarQuickFilterDeleteIconLabel: "Limpiar",
-    MuiTablePagination: {
-      labelDisplayedRows: ({ from, to, count }) =>
-        `${from}–${to} de ${count !== -1 ? count : `más de ${to}`}`,
-      labelRowsPerPage: "Filas por página",
-      firstAriaLabel: "Primera página",
-      previousAriaLabel: "Página anterior",
-      nextAriaLabel: "Página siguiente",
-      lastAriaLabel: "Última página",
-    },
-  };
-
   return (
     <>
       {loading == false ? (
@@ -542,163 +404,251 @@ const AnexarDocumento = ({ selectedDoc }) => {
                   Datos del documento {selectedDoc.correlativo}
                 </p>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <FormControl variant="outlined" sx={{ m: 1, minWidth: 120 }}>
-                    <TextField
-                      id="titulo"
-                      name="titulo"
-                      placeholder="Título del documento"
-                      defaultValue={titulo}
-                      //variant="outlined"
-                      //autoFocus
-                      required
-                      fullWidth
-                      onChange={(e) => setTitulo(e.target.value)}
-                    />
-                  </FormControl>
-                  <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
-                    <InputLabel id="tipo-label">Tipo de documento</InputLabel>
-                    <Select
-                      labelId="tipo-label"
-                      id="tipo"
-                      name="tipo"
-                      value={tipoDocumento}
-                      onChange={handleChangeTipoDocumento}
+                {modo == "ver" && <p>Ver datos</p>}
+
+                {modo == "editar" && (
+                  <>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <FormControl
+                        variant="outlined"
+                        sx={{ m: 1, minWidth: 120 }}
+                      >
+                        <TextField
+                          id="titulo"
+                          name="titulo"
+                          placeholder="Título del documento"
+                          defaultValue={titulo}
+                          //variant="outlined"
+                          //autoFocus
+                          required
+                          fullWidth
+                          onChange={(e) => setTitulo(e.target.value)}
+                        />
+                      </FormControl>
+                      <FormControl
+                        variant="filled"
+                        sx={{ m: 1, minWidth: 120 }}
+                      >
+                        <InputLabel id="tipo-label">
+                          Tipo de documento
+                        </InputLabel>
+                        <Select
+                          labelId="tipo-label"
+                          id="tipo"
+                          name="tipo"
+                          value={tipoDocumento}
+                          onChange={handleChangeTipoDocumento}
+                        >
+                          <MenuItem value="">
+                            <em>Seleccione</em>
+                          </MenuItem>
+                          {documentos.map((option) => (
+                            <MenuItem key={option.id} value={option.id}>
+                              {option.str_nombre}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+
+                      <FormControl
+                        variant="filled"
+                        sx={{ m: 1, minWidth: 120 }}
+                      >
+                        <InputLabel id="tipo-label">
+                          Estatus del documento
+                        </InputLabel>
+                        <Select
+                          labelId="tipo-label"
+                          id="estatus"
+                          name="estatus"
+                          value={status}
+                          onChange={handleChangeEstatus}
+                        >
+                          <MenuItem value="">
+                            <em>Seleccione</em>
+                          </MenuItem>
+                          {estatus.map((option) => (
+                            <MenuItem key={option.id} value={option.id}>
+                              {option.str_nombre}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+
+                      <LocalizationProvider
+                        dateAdapter={AdapterDayjs}
+                        adapterLocale="es"
+                      >
+                        <DemoContainer components={["DatePicker"]}>
+                          <DatePicker
+                            format="DD-MM-YYYY"
+                            required
+                            id="fechaCreacion"
+                            name="fechaCreacion"
+                            label="Fecha del Documento"
+                            value={fechaCreacion ? dayjs(fechaCreacion) : null}
+                            onChange={(newValue) =>
+                              setFechaCreacion(newValue?.format("YYYY-MM-DD"))
+                            }
+                          />
+                        </DemoContainer>
+                      </LocalizationProvider>
+
+                      <Button
+                        component="label"
+                        role={undefined}
+                        variant="contained"
+                        tabIndex={-1}
+                        startIcon={<CloudUploadIcon />}
+                      >
+                        Seleccione un archivo
+                        <VisuallyHiddenInput
+                          required
+                          id="archivo"
+                          name="archivo"
+                          type="file"
+                          //accept=".pdf,.jpg,.jpeg,.png"
+                          accept=".pdf"
+                          onChange={(e) => {
+                            const file = e.target.files[0];
+                            const tiposPermitidos = [
+                              "application/pdf",
+                              //"image/jpeg",
+                              //"image/png",
+                            ];
+                            if (file && !tiposPermitidos.includes(file.type)) {
+                              alert(
+                                "Tipo de archivo no permitido. Solo PDF, JPG o PNG."
+                              );
+                              return;
+                            }
+                            setArchivo(e.target.files);
+                          }}
+                          multiple
+                        />
+                      </Button>
+
+                      {/* Centrado del Textarea */}
+                      <div className="md:col-span-3 flex justify-center">
+                        <TextareaAutosize
+                          required
+                          id="descripcion"
+                          name="descripcion"
+                          maxRows={6}
+                          aria-label="maximum height"
+                          placeholder="Descripción del documento"
+                          defaultValue={descripcion}
+                          //style={{ width: 600 }}
+                          className="border p-2 rounded w-full"
+                          onChange={(e) => setDescripcion(e.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    <Stack
+                      spacing={2}
+                      direction="row"
+                      className="justify-center pt-6"
                     >
-                      <MenuItem value="">
-                        <em>Seleccione</em>
-                      </MenuItem>
-                      {documentos.map((option) => (
-                        <MenuItem key={option.id} value={option.id}>
-                          {option.str_nombre}
-                        </MenuItem>
+                      <Button type="submit" variant="contained">
+                        Guardar
+                      </Button>
+                    </Stack>
+                  </>
+                )}
+
+                <TableContainer component={Paper}>
+                  <Table sx={{ minWidth: 650 }} aria-label="simple table">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>ID</TableCell>
+                        <TableCell align="right">Estatus</TableCell>
+                        <TableCell align="right">Actualizado</TableCell>
+                        <TableCell align="right">Descripción</TableCell>
+                        <TableCell align="right">Subido Por</TableCell>
+                        <TableCell align="right">Observación</TableCell>
+                        <TableCell align="right">Acciones</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {fileList.map((row) => (
+                        <TableRow
+                          key={row.id}
+                          sx={{
+                            "&:last-child td, &:last-child th": { border: 0 },
+                          }}
+                        >
+                          <TableCell component="th" scope="row">
+                            {row.id_row}
+                          </TableCell>
+                          <TableCell align="right">{row.estatus}</TableCell>
+                          <TableCell align="right">
+                            {row.fecha_creacion}
+                          </TableCell>
+                          <TableCell align="right">{row.descripcion}</TableCell>
+                          <TableCell align="right">{row.usuario}</TableCell>
+                          <TableCell align="right">{row.observacion}</TableCell>
+                          <TableCell align="right">
+                            <div className="flex flex-col gap-1 items-center justify-center">
+                              <div className="flex flex-row gap-2 items-center justify-center mt-2">
+                                <div className="flex flex-row gap-2">
+                                  <Tooltip title="Abrir documento" arrow>
+                                    <button
+                                      onClick={() =>
+                                        handleOpen(
+                                          `${
+                                            import.meta.env
+                                              .REACT_APP_URL_API_LOCAL_VER
+                                          }uploads/${row.str_ruta_archivo
+                                            .split("/")
+                                            .pop()}`
+                                        )
+                                      }
+                                      className="text-blue-500 hover:underline"
+                                    >
+                                      <PictureAsPdfIcon fontSize="small" />
+                                    </button>
+                                  </Tooltip>
+
+                                  <Tooltip title="Descargar documento" arrow>
+                                    <a
+                                      href={`${
+                                        import.meta.env.REACT_APP_URL_API_LOCAL
+                                      }descargar/${row.str_ruta_archivo
+                                        .split("/")
+                                        .pop()}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      download={row.str_ruta_archivo
+                                        .split("/")
+                                        .pop()}
+                                      className="text-green-600 hover:underline"
+                                    >
+                                      <CloudDownloadIcon fontSize="small" />
+                                    </a>
+                                  </Tooltip>
+
+                                  {modo == "editar" && (
+                                    <Tooltip title="Eliminar documento" arrow>
+                                      <button
+                                        onClick={() =>
+                                          handleDeleteClick(row.documento_id)
+                                        }
+                                        className="text-red-600 hover:underline"
+                                      >
+                                        <DeleteForeverIcon fontSize="small" />
+                                      </button>
+                                    </Tooltip>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </Select>
-                  </FormControl>
-
-                  <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
-                    <InputLabel id="tipo-label">
-                      Estatus del documento
-                    </InputLabel>
-                    <Select
-                      labelId="tipo-label"
-                      id="estatus"
-                      name="estatus"
-                      value={status}
-                      onChange={handleChangeEstatus}
-                    >
-                      <MenuItem value="">
-                        <em>Seleccione</em>
-                      </MenuItem>
-                      {estatus.map((option) => (
-                        <MenuItem key={option.id} value={option.id}>
-                          {option.str_nombre}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-
-                  <LocalizationProvider
-                    dateAdapter={AdapterDayjs}
-                    adapterLocale="es"
-                  >
-                    <DemoContainer components={["DatePicker"]}>
-                      <DatePicker
-                        format="DD-MM-YYYY"
-                        required
-                        id="fechaCreacion"
-                        name="fechaCreacion"
-                        label="Fecha del Documento"
-                        value={fechaCreacion ? dayjs(fechaCreacion) : null}
-                        onChange={(newValue) =>
-                          setFechaCreacion(newValue?.format("YYYY-MM-DD"))
-                        }
-                      />
-                    </DemoContainer>
-                  </LocalizationProvider>
-
-                  <Button
-                    component="label"
-                    role={undefined}
-                    variant="contained"
-                    tabIndex={-1}
-                    startIcon={<CloudUploadIcon />}
-                  >
-                    Seleccione un archivo
-                    <VisuallyHiddenInput
-                      required
-                      id="archivo"
-                      name="archivo"
-                      type="file"
-                      //accept=".pdf,.jpg,.jpeg,.png"
-                      accept=".pdf"
-                      onChange={(e) => {
-                        const file = e.target.files[0];
-                        const tiposPermitidos = [
-                          "application/pdf",
-                          //"image/jpeg",
-                          //"image/png",
-                        ];
-                        if (file && !tiposPermitidos.includes(file.type)) {
-                          alert(
-                            "Tipo de archivo no permitido. Solo PDF, JPG o PNG."
-                          );
-                          return;
-                        }
-                        setArchivo(e.target.files);
-                      }}
-                      multiple
-                    />
-                  </Button>
-
-                  {/* Centrado del Textarea */}
-                  <div className="md:col-span-3 flex justify-center">
-                    <TextareaAutosize
-                      required
-                      id="descripcion"
-                      name="descripcion"
-                      maxRows={6}
-                      aria-label="maximum height"
-                      placeholder="Descripción del documento"
-                      defaultValue={descripcion}
-                      //style={{ width: 600 }}
-                      className="border p-2 rounded w-full"
-                      onChange={(e) => setDescripcion(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <Stack
-                  spacing={2}
-                  direction="row"
-                  className="justify-center pt-6"
-                >
-                  <Button type="submit" variant="contained">
-                    Guardar
-                  </Button>
-                </Stack>
-
-                <Box sx={{ height: 400, width: "100%" }}>
-                  <p className="text-base text-left mb-6 font-semibold">
-                    Lista de archivos asociados al documento
-                  </p>
-
-                  <DataGrid
-                    rows={fileList}
-                    columns={columns}
-                    localeText={spanishLocale}
-                    initialState={{
-                      pagination: {
-                        paginationModel: {
-                          pageSize: 5,
-                        },
-                      },
-                    }}
-                    pageSizeOptions={[5]}
-                    //checkboxSelection
-                    disableRowSelectionOnClick
-                  />
-                </Box>
+                    </TableBody>
+                  </Table>
+                </TableContainer>
               </>
             )}
           </div>
@@ -779,4 +729,4 @@ const AnexarDocumento = ({ selectedDoc }) => {
   );
 };
 
-export default AnexarDocumento;
+export default AnexarArchivo;
