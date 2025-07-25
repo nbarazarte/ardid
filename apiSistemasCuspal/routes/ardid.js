@@ -217,7 +217,7 @@ router.post(
       const { documento_id, estatus_id } = req.body;
       const archivo = req.file;
 
-      console.log(documento_id, estatus_id);
+      //console.log(documento_id, estatus_id);
 
       if (!archivo) {
         return res.status(400).send("Archivo inválido o no enviado");
@@ -226,7 +226,7 @@ router.post(
       const rutaRelativa = `/var/www/uploads/${archivo.filename}`;
 
       //Guardo la ruta del archivo en esta tabla:
-      const archivos = await pool.query(
+      const result = await pool.query(
         `INSERT INTO "ardid".documento_archivos(documento_id, estatus_id, str_ruta_archivo)
        VALUES ($1, $2, $3) 
        RETURNING *`,
@@ -261,7 +261,10 @@ router.get("/archivos_documentos", async (req, res) => {
     const { documento_id } = req.query;
 
     let result = await pool.query(
-      `select row_number() OVER (ORDER BY ar.id) AS id_row, ar.*  from (
+      `select row_number() OVER (ORDER BY ar.id) AS id, 
+
+id as documento_id, archivo_id, correlativo, titulo, tipo_id, tipo, estatus_id, estatus, str_ruta_archivo, descripcion, fecha_documento, fecha_creacion, usuario, observacion
+from (
         SELECT * FROM "ardid".view_documentos_archivos where id = $1
       ) as ar`,
       [documento_id]
@@ -279,9 +282,11 @@ router.delete("/documentos/:id", async (req, res) => {
   const { id } = req.params;
 
   try {
+    console.log(id);
+
     // 1. Obtener la ruta del archivo desde la base de datos
     const result = await pool.query(
-      'SELECT str_ruta_archivo FROM "ardid".view_documentos WHERE id = $1',
+      'SELECT str_ruta_archivo FROM "ardid".view_documentos_archivos WHERE id = $1',
       [id]
     );
 

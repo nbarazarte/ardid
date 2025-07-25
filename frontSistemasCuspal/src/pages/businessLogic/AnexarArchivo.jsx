@@ -24,7 +24,6 @@ import SuccessForm from "../../assets/LottieFiles/Animation - 1751743150975.json
 import FileUploaded from "../../assets/LottieFiles/Animation - 1751744696926.json";
 import FileTransfer from "../../assets/LottieFiles/Animation - 1751809722641.json";
 import Loading from "../../assets/LottieFiles/AI loading.json";
-import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import DialogActions from "@mui/material/DialogActions";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -44,10 +43,6 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
-
-function createData(name, calories, fat, carbs, protein) {
-  return { name, calories, fat, carbs, protein };
-}
 
 dayjs.locale("es"); // Establece español como idioma por defecto
 
@@ -105,6 +100,8 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
     selectedDoc?.fecha_documento
   );
   const [descripcion, setDescripcion] = useState(selectedDoc?.descripcion);
+
+  const [observacion, setObservacion] = useState("");
   const [archivo, setArchivo] = useState(false);
   const [formErrors, setFormErrors] = useState(false);
   const [mensajesError, setMensajesError] = useState([]);
@@ -124,6 +121,8 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
   const [previewUrl, setPreviewUrl] = useState("");
   const [fileType, setFileType] = useState("");
 
+  const [modificado, setModificado] = useState(false);
+
   const handleDeleteClick = (doc) => {
     setSelectedDocument(doc);
     handleClickOpen();
@@ -135,10 +134,12 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
 
   const handleConfirmDelete = async () => {
     try {
+      //console.log(selectedDocument);
+
       await axios.delete(
-        `${import.meta.env.REACT_APP_URL_API_LOCAL}documentos/${
-          selectedDoc.id
-        }`,
+        `${
+          import.meta.env.REACT_APP_URL_API_LOCAL
+        }documentos/${selectedDocument}`,
         {
           headers,
         }
@@ -196,13 +197,10 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
             documento_id: selectedDoc?.id,
           },
         });
-        //console.log(archivos.data);
-
+        console.log(archivos.data);
         setDocumentos(tipo_documento.data);
         setEstatus(estatus_documentos.data);
-
-        console.log(archivos.data);
-
+        //console.log(archivos.data);
         setFileList(archivos.data);
         setLoading(false);
       } catch (error) {
@@ -211,7 +209,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
     };
 
     fetchDatosMaestro();
-  }, []);
+  }, [modificado, formSuccess, loading]);
 
   const handleChangeTipoDocumento = (event) => {
     setTipoDocumento(event.target.value);
@@ -276,7 +274,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
 
     try {
       setIsLoading(true); // Inicia el loading
-      console.log("Documento a anexar en Anexar:", selectedDoc);
+      //console.log("Archivo a anexar en Anexar:", selectedDoc);
 
       const formData = new FormData();
       formData.append("archivo", archivo[0]);
@@ -292,7 +290,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
       const delay = new Promise((resolve) => setTimeout(resolve, 1000));
 
       // Ejecuta ambas promesas en paralelo
-      const [guardar] = await Promise.all([
+      await Promise.all([
         axios.post(`${url}anexarDocumentos/upload`, formData, {
           headers: {
             "Content-Type": "multipart/form-data",
@@ -304,6 +302,14 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
 
       setFormSuccess(true);
       setFormSuccessMessage("Documento guardado con éxito");
+
+      // Ejecuta ambas promesas en paralelo
+      await Promise.all([
+        setModificado(true),
+        setFormSuccess(false),
+        setLoading(true),
+        delay,
+      ]);
     } catch (error) {
       console.log(
         "Error al guardar documento:",
@@ -386,15 +392,6 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                   loop={true}
                   style={{ width: "200px", height: "200px" }}
                 />
-
-                <Button
-                  type="button"
-                  variant="contained"
-                  onClick={() => (window.location.href = "/guardar")}
-                  className="w-60"
-                >
-                  Guardar otro documento
-                </Button>
               </div>
             )}
 
@@ -433,6 +430,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                           Tipo de documento
                         </InputLabel>
                         <Select
+                          disabled
                           labelId="tipo-label"
                           id="tipo"
                           name="tipo"
@@ -529,7 +527,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                       </Button>
 
                       {/* Centrado del Textarea */}
-                      <div className="md:col-span-3 flex justify-center">
+                      <div className="md:col-span-3 flex justify-center gap-3">
                         <TextareaAutosize
                           required
                           id="descripcion"
@@ -541,6 +539,19 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                           //style={{ width: 600 }}
                           className="border p-2 rounded w-full"
                           onChange={(e) => setDescripcion(e.target.value)}
+                        />
+
+                        <TextareaAutosize
+                          required
+                          id="observacion"
+                          name="observacion"
+                          maxRows={6}
+                          aria-label="maximum height"
+                          placeholder="Observación del archivo"
+                          defaultValue={observacion}
+                          //style={{ width: 600 }}
+                          className="border p-2 rounded w-full"
+                          onChange={(e) => setObservacion(e.target.value)}
                         />
                       </div>
                     </div>
@@ -579,7 +590,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                           }}
                         >
                           <TableCell component="th" scope="row">
-                            {row.id_row}
+                            {row.id}
                           </TableCell>
                           <TableCell align="right">{row.estatus}</TableCell>
                           <TableCell align="right">
@@ -594,6 +605,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                                 <div className="flex flex-row gap-2">
                                   <Tooltip title="Abrir documento" arrow>
                                     <button
+                                      type="button"
                                       onClick={() =>
                                         handleOpen(
                                           `${
@@ -631,8 +643,9 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                                   {modo == "editar" && (
                                     <Tooltip title="Eliminar documento" arrow>
                                       <button
+                                        type="button"
                                         onClick={() =>
-                                          handleDeleteClick(row.documento_id)
+                                          handleDeleteClick(row.archivo_id)
                                         }
                                         className="text-red-600 hover:underline"
                                       >
