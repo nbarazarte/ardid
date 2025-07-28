@@ -36,15 +36,26 @@ import dayjs from "dayjs";
 import "dayjs/locale/es"; // Importa el idioma español
 import { Modal, Typography, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
+import Grid from "@mui/material/Grid";
 
 dayjs.locale("es"); // Establece español como idioma por defecto
+
+const Item = styled(Paper)(({ theme }) => ({
+  backgroundColor: "#fff",
+  ...theme.typography.body2,
+  padding: theme.spacing(1),
+  textAlign: "center",
+  color: (theme.vars ?? theme).palette.text.secondary,
+  ...theme.applyStyles("dark", {
+    backgroundColor: "#1A2027",
+  }),
+}));
 
 const style = {
   position: "absolute",
@@ -401,7 +412,31 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                   Datos del documento {selectedDoc.correlativo}
                 </p>
 
-                {modo == "ver" && <p>Ver datos</p>}
+                {modo == "ver" && (
+                  <>
+                    <p>Ver datos</p>
+                    <Box sx={{ width: "100%" }}>
+                      <Grid
+                        container
+                        rowSpacing={1}
+                        columnSpacing={{ xs: 1, sm: 2, md: 3 }}
+                      >
+                        <Grid size={6}>
+                          <Item>{titulo}</Item>
+                        </Grid>
+                        <Grid size={6}>
+                          <Item>{tipoDocumento}</Item>
+                        </Grid>
+                        <Grid size={6}>
+                          <Item>{status}</Item>
+                        </Grid>
+                        <Grid size={6}>
+                          <Item>{fechaCreacion.split("-").reverse().join().replaceAll(',','-')}</Item>
+                        </Grid>
+                      </Grid>
+                    </Box>
+                  </>
+                )}
 
                 {modo == "editar" && (
                   <>
