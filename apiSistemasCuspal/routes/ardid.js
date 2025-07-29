@@ -277,16 +277,47 @@ from (
   }
 });
 
+// Actualizar un documento y su archivo asociado
+router.put("/documentos/:id", async (req, res) => {
+  const documentoId = req.params.id;
+  const {
+    str_titulo,
+    str_descripcion,
+    fecha_documento,
+    archivo_id,
+    estatus_id,
+    str_observacion,
+  } = req.body;
+
+  try {
+    // Actualizar datos del documento
+    await pool.query(
+      'UPDATE "ardid".documentos SET str_titulo = $1, str_descripcion = $2, fecha_documento = $3 WHERE id = $4',
+      [str_titulo, str_descripcion, fecha_documento, documentoId]
+    );
+
+    // Actualizar datos del archivo asociado
+
+    await pool.query(
+      'UPDATE "ardid".documento_archivos SET estatus_id = $1, str_observacion = $2 WHERE id = $3',
+      [estatus_id, str_observacion, archivo_id]
+    );
+
+    res.send("Documento actualizado correctamente");
+  } catch (err) {
+    console.error("Error al actualizar documento:", err.message);
+    res.status(500).send("Error en el servidor al actualizar el documento");
+  }
+});
+
 // Eliminar un documento y su archivo asociado
 router.delete("/documentos/:id", async (req, res) => {
   const { id } = req.params;
 
   try {
-    console.log(id);
-
     // 1. Obtener la ruta del archivo desde la base de datos
     const result = await pool.query(
-      'SELECT str_ruta_archivo FROM "ardid".view_documentos_archivos WHERE id = $1',
+      'SELECT str_ruta_archivo FROM "ardid".view_documentos_archivos WHERE archivo_id = $1',
       [id]
     );
 
@@ -304,7 +335,9 @@ router.delete("/documentos/:id", async (req, res) => {
     }
 
     // 3. Eliminar el registro de la base de datos
-    await pool.query('DELETE FROM "ardid".documentos WHERE id = $1', [id]);
+    await pool.query('DELETE FROM "ardid".documento_archivos WHERE id = $1', [
+      id,
+    ]);
 
     res.send("Documento eliminado correctamente");
   } catch (err) {

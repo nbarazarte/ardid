@@ -82,6 +82,12 @@ const BuscarPuntoCuenta = () => {
       width: 260,
     },
     {
+      field: "fecha_creacion",
+      headerName: "Fecha de creación",
+      sortable: false,
+      width: 260,
+    },
+    {
       field: "str_ruta_archivo",
       headerName: "Acciones",
       sortable: false,
@@ -138,7 +144,7 @@ const BuscarPuntoCuenta = () => {
     };
 
     fetchDocumentos();
-  }, []);
+  }, [openAnexar]);
 
   const spanishLocale = {
     noRowsLabel: "Sin filas",
@@ -231,7 +237,7 @@ const BuscarPuntoCuenta = () => {
             justifyContent="space-between"
             alignItems="center"
           >
-            <Typography variant="h6">Anexar archivo</Typography>
+            <Typography variant="h6">Datos del documento</Typography>
             <IconButton onClick={handleCloseAnexar}>
               <CloseIcon />
             </IconButton>

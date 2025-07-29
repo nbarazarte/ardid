@@ -23,6 +23,7 @@ import ErrorForm from "../../assets/LottieFiles/Animation - 1751622035697.json";
 import SuccessForm from "../../assets/LottieFiles/Animation - 1751743150975.json";
 import FileUploaded from "../../assets/LottieFiles/Animation - 1751744696926.json";
 import FileTransfer from "../../assets/LottieFiles/Animation - 1751809722641.json";
+import DeleteFile from "../../assets/LottieFiles/Delete Bin.json";
 import Loading from "../../assets/LottieFiles/AI loading.json";
 import axios from "axios";
 import DialogActions from "@mui/material/DialogActions";
@@ -46,7 +47,7 @@ import Grid from "@mui/material/Grid";
 
 dayjs.locale("es"); // Establece español como idioma por defecto
 
-const Item = styled(Paper)(({ theme }) => ({
+/* const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: "#fff",
   ...theme.typography.body2,
   padding: theme.spacing(1),
@@ -55,6 +56,15 @@ const Item = styled(Paper)(({ theme }) => ({
   ...theme.applyStyles("dark", {
     backgroundColor: "#1A2027",
   }),
+})); */
+
+const Item = styled(Paper)(({ theme }) => ({
+  backgroundColor: "transparent",
+  boxShadow: "none",
+  ...theme.typography.body2,
+  padding: theme.spacing(1),
+  textAlign: "center",
+  color: (theme.vars ?? theme).palette.text.secondary,
 }));
 
 const style = {
@@ -132,7 +142,8 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
   const [previewUrl, setPreviewUrl] = useState("");
   const [fileType, setFileType] = useState("");
 
-  const [modificado, setModificado] = useState(false);
+  const [modificado, setModificado] = useState(null);
+  const [accion, setAccion] = useState("");
 
   const handleDeleteClick = (doc) => {
     setSelectedDocument(doc);
@@ -145,24 +156,40 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
 
   const handleConfirmDelete = async () => {
     try {
-      //console.log(selectedDocument);
+      setAccion("eliminar");
+      handleCloseDialogo();
+      setModificado(false);
+      setIsLoading(true); // Inicia el loading
 
-      await axios.delete(
-        `${
-          import.meta.env.REACT_APP_URL_API_LOCAL
-        }documentos/${selectedDocument}`,
-        {
-          headers,
-        }
-      );
+      // Crea una promesa que se resuelve en 5 segundos
+      const delay = new Promise((resolve) => setTimeout(resolve, 1000));
+
+      // Ejecuta ambas promesas en paralelo
+      await Promise.all([
+        axios.delete(
+          `${
+            import.meta.env.REACT_APP_URL_API_LOCAL
+          }documentos/${selectedDocument}`,
+          {
+            headers,
+          }
+        ),
+        delay,
+      ]);
+
+      // Ejecuta ambas promesas en paralelo
+      //await Promise.all([setModificado(true), delay]);
 
       // Aquí puedes actualizar la tabla si usas DataGrid con server-side o refetch
       setOpenDeleteModal(false);
       setSelectedDocument(null);
 
-      window.location.href = "/buscar";
+      //window.location.href = "/buscar";
     } catch (error) {
       console.error("Error al eliminar:", error);
+    } finally {
+      setModificado(true);
+      setIsLoading(false); // Finaliza el loading
     }
   };
 
@@ -208,7 +235,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
             documento_id: selectedDoc?.id,
           },
         });
-        console.log(archivos.data);
+        //console.log(archivos.data);
         setDocumentos(tipo_documento.data);
         setEstatus(estatus_documentos.data);
         //console.log(archivos.data);
@@ -220,7 +247,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
     };
 
     fetchDatosMaestro();
-  }, [modificado, formSuccess, loading]);
+  }, [modificado, loading]);
 
   const handleChangeTipoDocumento = (event) => {
     setTipoDocumento(event.target.value);
@@ -278,12 +305,19 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
       isValid = false;
     }
 
+    if (!observacion) {
+      nuevosErrores.push("Observación del archivo.");
+      isValid = false;
+    }
+
     setMensajesError(nuevosErrores);
     setFormErrors(!isValid);
 
     if (!isValid) return;
 
     try {
+      setAccion("anexar");
+      setModificado(false);
       setIsLoading(true); // Inicia el loading
       //console.log("Archivo a anexar en Anexar:", selectedDoc);
 
@@ -300,8 +334,8 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
       // Crea una promesa que se resuelve en 5 segundos
       const delay = new Promise((resolve) => setTimeout(resolve, 1000));
 
-      // Ejecuta ambas promesas en paralelo
-      await Promise.all([
+      // Ejecuta ambas promesas en paralelo y obtén la respuesta de anexar
+      const [anexarResponse] = await Promise.all([
         axios.post(`${url}anexarDocumentos/upload`, formData, {
           headers: {
             "Content-Type": "multipart/form-data",
@@ -310,23 +344,32 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
         }),
         delay,
       ]);
+      const archivo_id = anexarResponse.data.id;
 
-      setFormSuccess(true);
-      setFormSuccessMessage("Documento guardado con éxito");
+      //console.log("Archivo anexado:", archivo_id);
 
-      // Ejecuta ambas promesas en paralelo
-      await Promise.all([
-        setModificado(true),
-        setFormSuccess(false),
-        setLoading(true),
-        delay,
-      ]);
+      // Actualizar el documento principal después de anexar el archivo
+      await axios.put(
+        `${url}documentos/${selectedDoc.id}`,
+        {
+          str_titulo: titulo,
+          str_descripcion: descripcion,
+          fecha_documento: fechaCreacion,
+          archivo_id: archivo_id,
+          estatus_id: status,
+          str_observacion: observacion,
+        },
+        {
+          headers,
+        }
+      );
     } catch (error) {
       console.log(
         "Error al guardar documento:",
         error.response?.data || error.message
       );
     } finally {
+      setModificado(true);
       setIsLoading(false); // Finaliza el loading
     }
   };
@@ -372,7 +415,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
               </>
             )}
 
-            {isLoading && (
+            {isLoading && accion === "anexar" && (
               <div className="flex flex-col items-center justify-center w-full px-4">
                 <Lottie
                   animationData={FileTransfer}
@@ -380,58 +423,171 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                   style={{ width: "100%", maxWidth: "460px" }}
                 />
                 <p className="text-2xl text-gray-500 mt-0 text-center">
-                  Transfiriendo documento...
+                  Anexando archivo...
                 </p>
               </div>
             )}
 
-            {formSuccess && (
-              <div className="flex flex-col justify-center items-center gap-3">
-                <div className="flex flex-row gap-2 justify-center">
-                  <Lottie
-                    animationData={SuccessForm}
-                    loop={true}
-                    style={{ width: "30px", height: "30px" }}
-                  />
-                  <p className="text-2xl font-extralight text-green-500">
-                    {formSuccessMessage}
-                  </p>
-                </div>
-
+            {isLoading && accion === "eliminar" && (
+              <div className="flex flex-col items-center justify-center w-full px-4">
                 <Lottie
-                  animationData={FileUploaded}
+                  animationData={DeleteFile}
                   loop={true}
-                  style={{ width: "200px", height: "200px" }}
+                  style={{ width: "100%", maxWidth: "460px" }}
                 />
+                <p className="text-2xl text-gray-500 mt-0 text-center">
+                  Eliminando archivo...
+                </p>
               </div>
             )}
 
-            {!formSuccess && !isLoading && (
+            {!isLoading && (
               <>
                 <p className="text-base text-left mb-6 font-semibold">
-                  Datos del documento {selectedDoc.correlativo}
+                  Nº Correlativo: {selectedDoc.correlativo}
                 </p>
 
                 {modo == "ver" && (
                   <>
-                    <p>Ver datos</p>
                     <Box sx={{ width: "100%" }}>
                       <Grid
                         container
-                        rowSpacing={1}
-                        columnSpacing={{ xs: 1, sm: 2, md: 3 }}
+                        rowSpacing={2}
+                        columnSpacing={{ xs: 2, sm: 3, md: 4 }}
                       >
-                        <Grid size={6}>
-                          <Item>{titulo}</Item>
+                        <Grid size={4}>
+                          <Item>
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontWeight: "bold",
+                                  fontSize: "1rem",
+                                  color: "#666",
+                                }}
+                              >
+                                Título
+                              </span>
+                              <span
+                                style={{ marginTop: 4, fontSize: "1.1rem" }}
+                              >
+                                {titulo}
+                              </span>
+                            </div>
+                          </Item>
                         </Grid>
-                        <Grid size={6}>
-                          <Item>{tipoDocumento}</Item>
+                        <Grid size={4}>
+                          <Item>
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontWeight: "bold",
+                                  fontSize: "1rem",
+                                  color: "#666",
+                                }}
+                              >
+                                Tipo de documento
+                              </span>
+                              <span
+                                style={{ marginTop: 4, fontSize: "1.1rem" }}
+                              >
+                                {selectedDoc.tipo}
+                              </span>
+                            </div>
+                          </Item>
                         </Grid>
-                        <Grid size={6}>
-                          <Item>{status}</Item>
+                        <Grid size={4}>
+                          <Item>
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontWeight: "bold",
+                                  fontSize: "1rem",
+                                  color: "#666",
+                                }}
+                              >
+                                Estatus
+                              </span>
+                              <span
+                                style={{ marginTop: 4, fontSize: "1.1rem" }}
+                              >
+                                {selectedDoc.estatus}
+                              </span>
+                            </div>
+                          </Item>
                         </Grid>
-                        <Grid size={6}>
-                          <Item>{fechaCreacion.split("-").reverse().join().replaceAll(',','-')}</Item>
+                        <Grid size={4}>
+                          <Item>
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontWeight: "bold",
+                                  fontSize: "1rem",
+                                  color: "#666",
+                                }}
+                              >
+                                Fecha de creación
+                              </span>
+                              <span
+                                style={{ marginTop: 4, fontSize: "1.1rem" }}
+                              >
+                                {fechaCreacion
+                                  .split("-")
+                                  .reverse()
+                                  .join()
+                                  .replaceAll(",", "-")}
+                              </span>
+                            </div>
+                          </Item>
+                        </Grid>
+                        <Grid size={8}>
+                          <Item>
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontWeight: "bold",
+                                  fontSize: "1rem",
+                                  color: "#666",
+                                }}
+                              >
+                                Descripción
+                              </span>
+                              <span
+                                style={{ marginTop: 4, fontSize: "1.1rem" }}
+                              >
+                                {descripcion}
+                              </span>
+                            </div>
+                          </Item>
                         </Grid>
                       </Grid>
                     </Box>
@@ -597,7 +753,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                       className="justify-center pt-6"
                     >
                       <Button type="submit" variant="contained">
-                        Guardar
+                        Anexar
                       </Button>
                     </Stack>
                   </>
@@ -609,8 +765,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                       <TableRow>
                         <TableCell>ID</TableCell>
                         <TableCell align="right">Estatus</TableCell>
-                        <TableCell align="right">Actualizado</TableCell>
-                        <TableCell align="right">Descripción</TableCell>
+                        <TableCell align="right">Fecha de creación</TableCell>
                         <TableCell align="right">Subido Por</TableCell>
                         <TableCell align="right">Observación</TableCell>
                         <TableCell align="right">Acciones</TableCell>
@@ -631,7 +786,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                           <TableCell align="right">
                             {row.fecha_creacion}
                           </TableCell>
-                          <TableCell align="right">{row.descripcion}</TableCell>
+
                           <TableCell align="right">{row.usuario}</TableCell>
                           <TableCell align="right">{row.observacion}</TableCell>
                           <TableCell align="right">
@@ -720,11 +875,11 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
           aria-labelledby="draggable-dialog-title"
         >
           <DialogTitle style={{ cursor: "move" }} id="draggable-dialog-title">
-            Eliminar {selectedDoc?.titulo}
+            Eliminar archivo del documento {selectedDoc?.titulo}
           </DialogTitle>
           <DialogContent>
             <DialogContentText>
-              ¿Estás seguro de que deseas eliminar el documento{" "}
+              ¿Estás seguro de que deseas eliminar el archivo del documento{" "}
               <strong>{selectedDoc?.titulo || "seleccionado"}</strong>? Esta
               acción no se puede deshacer.
             </DialogContentText>
