@@ -11,6 +11,10 @@ import Tooltip from "@mui/material/Tooltip";
 import { Modal, Typography, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import AnexarArchivo from "./AnexarArchivo";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 const BuscarPuntoCuenta = () => {
   const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
@@ -20,6 +24,80 @@ const BuscarPuntoCuenta = () => {
   const [documentos, setDocumentos] = useState([]);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [modo, setModo] = useState("");
+
+  // Generar nombre de archivo con fecha y hora actual
+  const getFileName = (ext) => {
+    const now = new Date();
+    const pad = (n) => n.toString().padStart(2, "0");
+    const fecha = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(
+      now.getDate()
+    )}`;
+    const hora = `${pad(now.getHours())}${pad(now.getMinutes())}`;
+    return `ardid${fecha}${hora}.${ext}`;
+  };
+
+  // Generar string de fecha y hora para título
+  const getTituloFechaHora = () => {
+    const now = new Date();
+    const pad = (n) => n.toString().padStart(2, "0");
+    const fecha = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+      now.getDate()
+    )}`;
+    const hora = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(
+      now.getSeconds()
+    )}`;
+    return `Archivador digital de documentos\n${fecha} ${hora}`;
+  };
+
+  // Exportar a Excel
+  const exportToExcel = () => {
+    // Agregar título y fecha/hora como primera fila
+    const titulo = getTituloFechaHora();
+    const datos = [[titulo], []];
+    // Encabezados
+    const columnsPDF = columns.filter(
+      (col) => col.field !== "str_ruta_archivo"
+    );
+    datos.push(columnsPDF.map((col) => col.headerName));
+    // Filas
+    documentos.forEach((row) => {
+      datos.push(columnsPDF.map((col) => row[col.field]));
+    });
+    const ws = XLSX.utils.aoa_to_sheet(datos);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Documentos");
+    const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    const data = new Blob([excelBuffer], { type: "application/octet-stream" });
+    saveAs(data, getFileName("xlsx"));
+  };
+
+  // Exportar a PDF
+  const exportToPDF = () => {
+    const doc = new jsPDF();
+    // Título con fecha y hora
+    const titulo = getTituloFechaHora();
+    doc.setFontSize(14);
+    doc.text(titulo, 15, 20);
+    // Filtrar columnas visibles y sin acciones
+    const columnsPDF = columns.filter(
+      (col) => col.field !== "str_ruta_archivo"
+    );
+    // Encabezados
+    const head = [columnsPDF.map((col) => col.headerName)];
+    // Filas
+    const body = documentos.map((row) =>
+      columnsPDF.map((col) => row[col.field])
+    );
+    autoTable(doc, {
+      head,
+      body,
+      startY: 28,
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [22, 160, 133] },
+      margin: { top: 20 },
+    });
+    doc.save(getFileName("pdf"));
+  };
 
   const style = {
     position: "absolute",
@@ -211,6 +289,15 @@ const BuscarPuntoCuenta = () => {
         <p className="text-base text-left mb-6 font-semibold">
           Listado de documentos
         </p>
+
+        <Box sx={{ mb: 2, display: "flex", gap: 2 }}>
+          <Button variant="contained" color="success" onClick={exportToExcel}>
+            Exportar a Excel
+          </Button>
+          <Button variant="contained" color="primary" onClick={exportToPDF}>
+            Exportar a PDF
+          </Button>
+        </Box>
 
         <DataGrid
           rows={documentos}

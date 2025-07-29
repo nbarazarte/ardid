@@ -1,4 +1,7 @@
 import { useEffect, useState, Fragment, useRef } from "react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
 import Box from "@mui/material/Box";
 import Dialog from "@mui/material/Dialog";
 import TextField from "@mui/material/TextField";
@@ -20,8 +23,6 @@ import Tooltip from "@mui/material/Tooltip";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import Lottie from "lottie-react";
 import ErrorForm from "../../assets/LottieFiles/Animation - 1751622035697.json";
-import SuccessForm from "../../assets/LottieFiles/Animation - 1751743150975.json";
-import FileUploaded from "../../assets/LottieFiles/Animation - 1751744696926.json";
 import FileTransfer from "../../assets/LottieFiles/Animation - 1751809722641.json";
 import DeleteFile from "../../assets/LottieFiles/Delete Bin.json";
 import Loading from "../../assets/LottieFiles/AI loading.json";
@@ -106,6 +107,99 @@ const VisuallyHiddenInput = styled("input")({
 });
 
 const AnexarArchivo = ({ selectedDoc, modo }) => {
+  const getFileName = (ext) => {
+    const now = new Date();
+    const pad = (n) => n.toString().padStart(2, "0");
+    const fecha = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(
+      now.getDate()
+    )}`;
+    const hora = `${pad(now.getHours())}${pad(now.getMinutes())}`;
+    const correlativo = selectedDoc?.correlativo
+      ? `_${selectedDoc.correlativo}`
+      : "";
+    const tipo = selectedDoc?.tipo
+      ? `_${selectedDoc.tipo.replace(/\s+/g, "_")}`
+      : "";
+    return `ardid${correlativo}${tipo}_${fecha}${hora}.${ext}`;
+  };
+
+  // Generar string de fecha y hora para título
+  const getTituloFechaHora = () => {
+    const now = new Date();
+    const pad = (n) => n.toString().padStart(2, "0");
+    const fecha = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+      now.getDate()
+    )}`;
+    const hora = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(
+      now.getSeconds()
+    )}`;
+    const correlativo = selectedDoc?.correlativo
+      ? `Nº Correlativo: ${selectedDoc.correlativo}\n`
+      : "";
+    const tipo = selectedDoc?.tipo ? `Tipo: ${selectedDoc.tipo}\n` : "";
+    return `Archivador digital de documentos\n${correlativo}${tipo}${fecha} ${hora}`;
+  };
+
+  // Función para exportar a PDF
+  const exportarPDF = () => {
+    const doc = new jsPDF();
+    // Título en el PDF
+    doc.setFontSize(14);
+    doc.text(getTituloFechaHora(), 15, 20);
+    // Aumentar el espacio debajo del título
+    const espacioTitulo = 40; // posición Y para la tabla (más espacio)
+    const columns = [
+      { header: "ID", dataKey: "id" },
+      { header: "Estatus", dataKey: "estatus" },
+      { header: "Fecha de creación", dataKey: "fecha_creacion" },
+      { header: "Subido Por", dataKey: "usuario" },
+      { header: "Observación", dataKey: "observacion" },
+    ];
+    const rows = fileList.map((row) => ({
+      id: row.id,
+      estatus: row.estatus,
+      fecha_creacion: row.fecha_creacion,
+      usuario: row.usuario,
+      observacion: row.observacion,
+    }));
+    autoTable(doc, {
+      columns,
+      body: rows,
+      styles: { fontSize: 10 },
+      headStyles: { fillColor: [41, 128, 185] },
+      margin: { top: espacioTitulo },
+      startY: espacioTitulo,
+    });
+    doc.save(getFileName("pdf"));
+  };
+
+  // Función para exportar a Excel
+  const exportarExcel = () => {
+    // Agregar título como varias filas (una por línea)
+    const tituloLineas = getTituloFechaHora().split("\n");
+    const datos = tituloLineas.map((linea) => [linea]);
+    datos.push([]); // fila vacía
+    datos.push([
+      "ID",
+      "Estatus",
+      "Fecha de creación",
+      "Subido Por",
+      "Observación",
+    ]);
+    fileList.forEach((row) => {
+      datos.push([
+        row.id,
+        row.estatus,
+        row.fecha_creacion,
+        row.usuario,
+        row.observacion,
+      ]);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(datos);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Documentos");
+    XLSX.writeFile(wb, getFileName("xlsx"));
+  };
   const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
   const url = direccion;
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
@@ -127,8 +221,6 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
   const [formErrors, setFormErrors] = useState(false);
   const [mensajesError, setMensajesError] = useState([]);
 
-  const [formSuccess, setFormSuccess] = useState(false);
-  const [formSuccessMessage, setFormSuccessMessage] = useState();
   const [isLoading, setIsLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
 
@@ -394,6 +486,19 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
           className="w-full flex justify-center items-center bg-transparent"
         >
           <div className="w-full max-w-4xl pt-6 pb-6">
+            {/* Botones de exportación PDF y Excel con colores igual que BuscarDocumento.jsx */}
+            <div className="flex flex-row gap-4 mb-4 justify-end">
+              <Button
+                variant="contained"
+                color="success"
+                onClick={exportarExcel}
+              >
+                Exportar a Excel
+              </Button>
+              <Button variant="contained" color="primary" onClick={exportarPDF}>
+                Exportar a PDF
+              </Button>
+            </div>
             {formErrors && (
               <>
                 <div className="flex flex-row gap-2">
