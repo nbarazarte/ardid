@@ -23,6 +23,8 @@ const BuscarPuntoCuenta = () => {
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
   const headers = { Authorization: `Bearer ${tokenApi}` };
   const [documentos, setDocumentos] = useState([]);
+  const [filterModel, setFilterModel] = useState({ items: [] });
+  const dataGridRef = useRef();
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [modo, setModo] = useState("");
 
@@ -50,8 +52,33 @@ const BuscarPuntoCuenta = () => {
     return `Archivador digital de documentos\n${fecha} ${hora}`;
   };
 
+  // Filtrar los datos según el modelo de filtro
+  const getFilteredRows = () => {
+    if (!filterModel || !filterModel.items || filterModel.items.length === 0) return documentos;
+    return documentos.filter((row) => {
+      return filterModel.items.every((filter) => {
+        if (!filter.value) return true;
+        const value = row[filter.field]?.toString().toLowerCase();
+        const filterValue = filter.value.toString().toLowerCase();
+        switch (filter.operator) {
+          case 'contains':
+            return value?.includes(filterValue);
+          case 'equals':
+            return value === filterValue;
+          case 'startsWith':
+            return value?.startsWith(filterValue);
+          case 'endsWith':
+            return value?.endsWith(filterValue);
+          default:
+            return true;
+        }
+      });
+    });
+  };
+
   // Exportar a Excel
   const exportToExcel = () => {
+    const filteredRows = getFilteredRows();
     // Agregar título y fecha/hora como primera fila
     const titulo = getTituloFechaHora();
     const datos = [[titulo], []];
@@ -61,7 +88,7 @@ const BuscarPuntoCuenta = () => {
     );
     datos.push(columnsPDF.map((col) => col.headerName));
     // Filas
-    documentos.forEach((row) => {
+    filteredRows.forEach((row) => {
       datos.push(columnsPDF.map((col) => row[col.field]));
     });
     const ws = XLSX.utils.aoa_to_sheet(datos);
@@ -79,6 +106,8 @@ const BuscarPuntoCuenta = () => {
     const titulo = getTituloFechaHora();
     doc.setFontSize(14);
     doc.text(titulo, 15, 20);
+    // Obtener datos filtrados
+    const filteredRows = getFilteredRows();
     // Filtrar columnas visibles y sin acciones
     const columnsPDF = columns.filter(
       (col) => col.field !== "str_ruta_archivo"
@@ -86,7 +115,7 @@ const BuscarPuntoCuenta = () => {
     // Encabezados
     const head = [columnsPDF.map((col) => col.headerName)];
     // Filas
-    const body = documentos.map((row) =>
+    const body = filteredRows.map((row) =>
       columnsPDF.map((col) => row[col.field])
     );
     autoTable(doc, {
@@ -323,6 +352,9 @@ const BuscarPuntoCuenta = () => {
           pageSizeOptions={[5]}
           //checkboxSelection
           disableRowSelectionOnClick
+          ref={dataGridRef}
+          filterModel={filterModel}
+          onFilterModelChange={setFilterModel}
         />
       </Box>
 
