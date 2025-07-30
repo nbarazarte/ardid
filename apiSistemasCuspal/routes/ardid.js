@@ -329,7 +329,36 @@ router.delete("/documentos/:id", async (req, res) => {
 
     // 2. Eliminar el archivo del sistema de archivos
     if (fs.existsSync(rutaArchivo)) {
-      fs.unlinkSync(rutaArchivo);
+      // Crear carpeta 'eliminados' si no existe
+      const carpetaEliminados = path.join("/var/www/uploads", "eliminados");
+      if (!fs.existsSync(carpetaEliminados)) {
+        fs.mkdirSync(carpetaEliminados, { recursive: true });
+      }
+      // Copiar el archivo a la carpeta 'eliminados' manteniendo el mismo nombre
+      const nombreArchivo = path.basename(rutaArchivo);
+      const destino = path.join(carpetaEliminados, nombreArchivo);
+      let destinoFinal = destino;
+      if (fs.existsSync(destinoFinal)) {
+        const ext = path.extname(nombreArchivo);
+        const base = path.basename(nombreArchivo, ext);
+        const fecha = new Date().toISOString().replace(/[:.]/g, "-");
+        destinoFinal = path.join(carpetaEliminados, `${base}_${fecha}${ext}`);
+      }
+      try {
+        fs.copyFileSync(rutaArchivo, destinoFinal);
+        //console.log(`Archivo copiado a: ${destinoFinal}`);
+      } catch (err) {
+        console.error(`Error al copiar el archivo a eliminados: ${err.message}`);
+        return res.status(500).send("No se pudo copiar el archivo a la carpeta eliminados. No se elimina el registro ni el archivo original.");
+      }
+      // Eliminar el archivo original solo si la copia fue exitosa
+      try {
+        fs.unlinkSync(rutaArchivo);
+        //console.log(`Archivo original eliminado: ${rutaArchivo}`);
+      } catch (err) {
+        console.error(`Error al eliminar el archivo original: ${err.message}`);
+        return res.status(500).send("No se pudo eliminar el archivo original después de copiarlo.");
+      }
     } else {
       console.warn(`Archivo no encontrado en el sistema: ${rutaArchivo}`);
     }
