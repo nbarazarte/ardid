@@ -41,7 +41,7 @@ export default function MainGrid() {
         {location.pathname == "/buscar" && <BuscarDocumento />}
       </Grid>
 
-      <Copyright sx={{ my: 4 }} />
+      <Copyright sx={{ my: 14 }} />
     </Box>
   );
 }

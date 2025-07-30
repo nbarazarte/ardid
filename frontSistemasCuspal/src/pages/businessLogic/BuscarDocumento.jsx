@@ -7,6 +7,7 @@ import FileUploadedActa from "../../assets/LottieFiles/Animation - 1751744696926
 import FileUploadedPunto from "../../assets/LottieFiles/Animation - 1751814764705.json";
 import PreviewIcon from "@mui/icons-material/Preview";
 import AddToPhotosIcon from "@mui/icons-material/AddToPhotos";
+import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
 import Tooltip from "@mui/material/Tooltip";
 import { Modal, Typography, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -115,36 +116,39 @@ const BuscarPuntoCuenta = () => {
   const [openAnexar, setOpenAnexar] = useState(false);
 
   const columns = [
-    { field: "correlativo", headerName: "Código", width: 90 },
     {
-      field: "titulo",
-      headerName: "Título",
-      width: 200,
-      editable: true,
+      field: "correlativo",
+      headerName: "Correlativo",
+      width: 150,
+      renderCell: (params) => {
+        // Icono de archivo con color según tipo de documento
+        const tipo = params.row.tipo;
+        let color = "#757575"; // gris por defecto
+        if (tipo && tipo.includes("Acta de Asamblea"))
+          color = "#1976d2"; // azul
+        else if (tipo && tipo.includes("Minuta")) color = "#388e3c"; // verde
+        else if (tipo && tipo.includes("Oficio")) color = "#fbc02d"; // amarillo
+        else if (tipo && tipo.includes("Memorandum")) color = "#d32f2f"; // rojo
+        else if (tipo && tipo.includes("Punto de Cuenta")) color = "#7b1fa2"; // morado
+        return (
+          <div className="flex flex-row gap-2 items-center justify-center">
+            <InsertDriveFileIcon style={{ color, fontSize: 28 }} />
+            <span>{params.value}</span>
+          </div>
+        );
+      },
     },
     {
       field: "tipo",
       headerName: "Tipo",
       width: 200,
       editable: true,
-      renderCell: (params) => {
-        return (
-          <div className="flex flex-col gap-1 items-center justify-center">
-            <div className="flex flex-row gap-2 items-center justify-center">
-              <Lottie
-                animationData={
-                  params.value.includes("Acta")
-                    ? FileUploadedActa
-                    : FileUploadedPunto
-                }
-                loop={true}
-                style={{ width: "40px", height: "40px" }}
-              />
-              {params.value}
-            </div>
-          </div>
-        );
-      },
+    },
+    {
+      field: "titulo",
+      headerName: "Título",
+      width: 200,
+      editable: true,
     },
     {
       field: "estatus",
@@ -164,6 +168,12 @@ const BuscarPuntoCuenta = () => {
       headerName: "Fecha de creación",
       sortable: false,
       width: 260,
+    },
+    {
+      field: "total_archivos",
+      headerName: "Archivos",
+      sortable: false,
+      width: 120,
     },
     {
       field: "str_ruta_archivo",
