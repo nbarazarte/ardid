@@ -259,8 +259,7 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
       // Ejecuta ambas promesas en paralelo
       await Promise.all([
         axios.delete(
-          `${
-            import.meta.env.REACT_APP_URL_API_LOCAL
+          `${import.meta.env.REACT_APP_URL_API_LOCAL
           }documentos/${selectedDocument}`,
           {
             headers,
@@ -822,33 +821,36 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                         />
                       </Button>
 
-                      {/* Centrado del Textarea */}
+                      {/* Centrado del Textarea con etiquetas */}
                       <div className="md:col-span-3 flex justify-center gap-3">
-                        <TextareaAutosize
-                          required
-                          id="descripcion"
-                          name="descripcion"
-                          maxRows={6}
-                          aria-label="maximum height"
-                          placeholder="Descripción del documento"
-                          defaultValue={descripcion}
-                          //style={{ width: 600 }}
-                          className="border p-2 rounded w-full"
-                          onChange={(e) => setDescripcion(e.target.value)}
-                        />
-
-                        <TextareaAutosize
-                          required
-                          id="observacion"
-                          name="observacion"
-                          maxRows={6}
-                          aria-label="maximum height"
-                          placeholder="Observación del archivo"
-                          defaultValue={observacion}
-                          //style={{ width: 600 }}
-                          className="border p-2 rounded w-full"
-                          onChange={(e) => setObservacion(e.target.value)}
-                        />
+                        <div className="flex flex-col w-full">
+                          <label htmlFor="descripcion" className="mb-1 text-sm font-medium text-gray-700">Descripción del documento</label>
+                          <TextareaAutosize
+                            required
+                            id="descripcion"
+                            name="descripcion"
+                            maxRows={6}
+                            aria-label="maximum height"
+                            placeholder="Descripción del documento"
+                            defaultValue={descripcion}
+                            className="border p-2 rounded w-full"
+                            onChange={(e) => setDescripcion(e.target.value)}
+                          />
+                        </div>
+                        <div className="flex flex-col w-full">
+                          <label htmlFor="observacion" className="mb-1 text-sm font-medium text-gray-700">Observación del archivo</label>
+                          <TextareaAutosize
+                            required
+                            id="observacion"
+                            name="observacion"
+                            maxRows={6}
+                            aria-label="maximum height"
+                            placeholder="Observación del archivo"
+                            defaultValue={observacion}
+                            className="border p-2 rounded w-full"
+                            onChange={(e) => setObservacion(e.target.value)}
+                          />
+                        </div>
                       </div>
                     </div>
 
@@ -903,9 +905,8 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
                                       type="button"
                                       onClick={() =>
                                         handleOpen(
-                                          `${
-                                            import.meta.env
-                                              .REACT_APP_URL_API_LOCAL_VER
+                                          `${import.meta.env
+                                            .REACT_APP_URL_API_LOCAL_VER
                                           }uploads/${row.str_ruta_archivo
                                             .split("/")
                                             .pop()}`
@@ -919,11 +920,10 @@ const AnexarArchivo = ({ selectedDoc, modo }) => {
 
                                   <Tooltip title="Descargar documento" arrow>
                                     <a
-                                      href={`${
-                                        import.meta.env.REACT_APP_URL_API_LOCAL
-                                      }descargar/${row.str_ruta_archivo
-                                        .split("/")
-                                        .pop()}`}
+                                      href={`${import.meta.env.REACT_APP_URL_API_LOCAL
+                                        }descargar/${row.str_ruta_archivo
+                                          .split("/")
+                                          .pop()}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       download={row.str_ruta_archivo

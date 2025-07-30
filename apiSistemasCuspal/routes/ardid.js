@@ -188,10 +188,10 @@ router.post(
 
       //Guardo la ruta del archivo en esta tabla:
       const archivos = await pool.query(
-        `INSERT INTO "ardid".documento_archivos(documento_id, estatus_id, str_ruta_archivo)
-       VALUES ($1, $2, $3) 
+        `INSERT INTO "ardid".documento_archivos(documento_id, estatus_id, str_ruta_archivo, usuario_id)
+       VALUES ($1, $2, $3, $4) 
        RETURNING *`,
-        [result.rows[0].id, estatus_id, rutaRelativa]
+        [result.rows[0].id, estatus_id, rutaRelativa,usuario_id]
       );
 
       // Actualizo el correlativo en la base de datos al siguiente valor
@@ -214,7 +214,7 @@ router.post(
   upload.single("archivo"),
   async (req, res) => {
     try {
-      const { documento_id, estatus_id } = req.body;
+      const { documento_id, estatus_id, usuario_id } = req.body;
       const archivo = req.file;
 
       //console.log(documento_id, estatus_id);
@@ -227,10 +227,10 @@ router.post(
 
       //Guardo la ruta del archivo en esta tabla:
       const result = await pool.query(
-        `INSERT INTO "ardid".documento_archivos(documento_id, estatus_id, str_ruta_archivo)
-       VALUES ($1, $2, $3) 
+        `INSERT INTO "ardid".documento_archivos(documento_id, estatus_id, str_ruta_archivo, usuario_id)
+       VALUES ($1, $2, $3, $4) 
        RETURNING *`,
-        [documento_id, estatus_id, rutaRelativa]
+        [documento_id, estatus_id, rutaRelativa, usuario_id]
       );
 
       res.status(201).json(result.rows[0]);
