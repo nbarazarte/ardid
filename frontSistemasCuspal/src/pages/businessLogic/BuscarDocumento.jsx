@@ -372,7 +372,7 @@ const BuscarPuntoCuenta = () => {
             </IconButton>
           </Box>
           <Box mt={2} height="90%">
-            <AnexarArchivo selectedDoc={selectedDoc} modo={modo} />
+            <AnexarArchivo selectedDoc={selectedDoc}  modo={modo} handleCloseAnexar={handleCloseAnexar} />
           </Box>
         </Box>
       </Modal>

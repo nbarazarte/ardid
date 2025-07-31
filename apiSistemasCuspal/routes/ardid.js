@@ -191,7 +191,7 @@ router.post(
         `INSERT INTO "ardid".documento_archivos(documento_id, estatus_id, str_ruta_archivo, usuario_id)
        VALUES ($1, $2, $3, $4) 
        RETURNING *`,
-        [result.rows[0].id, estatus_id, rutaRelativa,usuario_id]
+        [result.rows[0].id, estatus_id, rutaRelativa, usuario_id]
       );
 
       // Actualizo el correlativo en la base de datos al siguiente valor
@@ -317,7 +317,7 @@ router.delete("/documentos/:id", async (req, res) => {
   try {
     // 1. Obtener la ruta del archivo desde la base de datos
     const result = await pool.query(
-      'SELECT str_ruta_archivo FROM "ardid".view_documentos_archivos WHERE archivo_id = $1',
+      'SELECT id, str_ruta_archivo FROM "ardid".view_documentos_archivos WHERE archivo_id = $1',
       [id]
     );
 
@@ -326,6 +326,7 @@ router.delete("/documentos/:id", async (req, res) => {
     }
 
     const rutaArchivo = result.rows[0].str_ruta_archivo;
+    const documento_id = result.rows[0].id;
 
     // 2. Eliminar el archivo del sistema de archivos
     if (fs.existsSync(rutaArchivo)) {
@@ -348,8 +349,14 @@ router.delete("/documentos/:id", async (req, res) => {
         fs.copyFileSync(rutaArchivo, destinoFinal);
         //console.log(`Archivo copiado a: ${destinoFinal}`);
       } catch (err) {
-        console.error(`Error al copiar el archivo a eliminados: ${err.message}`);
-        return res.status(500).send("No se pudo copiar el archivo a la carpeta eliminados. No se elimina el registro ni el archivo original.");
+        console.error(
+          `Error al copiar el archivo a eliminados: ${err.message}`
+        );
+        return res
+          .status(500)
+          .send(
+            "No se pudo copiar el archivo a la carpeta eliminados. No se elimina el registro ni el archivo original."
+          );
       }
       // Eliminar el archivo original solo si la copia fue exitosa
       try {
@@ -357,7 +364,9 @@ router.delete("/documentos/:id", async (req, res) => {
         //console.log(`Archivo original eliminado: ${rutaArchivo}`);
       } catch (err) {
         console.error(`Error al eliminar el archivo original: ${err.message}`);
-        return res.status(500).send("No se pudo eliminar el archivo original después de copiarlo.");
+        return res
+          .status(500)
+          .send("No se pudo eliminar el archivo original después de copiarlo.");
       }
     } else {
       console.warn(`Archivo no encontrado en el sistema: ${rutaArchivo}`);
@@ -368,7 +377,19 @@ router.delete("/documentos/:id", async (req, res) => {
       id,
     ]);
 
-    res.send("Documento eliminado correctamente");
+    const countFiles = await pool.query(
+      "SELECT count(documento_id) as total FROM ardid.documento_archivos where documento_id = $1",
+      [documento_id]
+    );
+
+    if (countFiles.rows[0].total == 0) {
+      await pool.query('DELETE FROM "ardid".documentos WHERE id = $1', [
+        documento_id,
+      ]);
+      res.send("Documento eliminado");
+    } else {
+      res.send("Archivo eliminado");
+    }
   } catch (err) {
     console.error("Error al eliminar documento:", err.message);
     res.status(500).send("Error en el servidor al eliminar el documento");
