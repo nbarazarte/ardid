@@ -13,3 +13,9 @@ psql
 
 ALTER USER postgres WITH PASSWORD '1123581321';
 
+
+# Backup en .sql
+pg_dump -U postgres -h localhost -d sistemaCuspal -F p -f sistemaCuspal.sql
+
+# Restore
+psql -U postgres -h localhost -d sistemaCuspal -f sistemaCuspal.sql 
