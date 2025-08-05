@@ -207,6 +207,7 @@ const AnexarArchivo = ({ selectedDoc, modo, handleCloseAnexar }) => {
 
   const [loading, setLoading] = useState(true);
   const [titulo, setTitulo] = useState(selectedDoc?.titulo);
+  const [correlativo, setCorrelativo] = useState(selectedDoc?.correlativo_doc);
   const [status, setStatus] = useState(selectedDoc?.estatus_id);
   const [estatus, setEstatus] = useState([]);
   const [tipoDocumento, setTipoDocumento] = useState(selectedDoc?.tipo_id);
@@ -423,6 +424,7 @@ const AnexarArchivo = ({ selectedDoc, modo, handleCloseAnexar }) => {
       formData.append("archivo", archivo[0]);
       formData.append("documento_id", selectedDoc.id);
       formData.append("str_titulo", titulo);
+
       formData.append("tipo_id", tipoDocumento);
       formData.append("estatus_id", status);
       formData.append("str_descripcion", descripcion);
@@ -451,6 +453,7 @@ const AnexarArchivo = ({ selectedDoc, modo, handleCloseAnexar }) => {
         `${url}documentos/${selectedDoc.id}`,
         {
           str_titulo: titulo,
+          correlativo_doc: correlativo,
           str_descripcion: descripcion,
           fecha_documento: fechaCreacion,
           archivo_id: archivo_id,
@@ -592,6 +595,34 @@ const AnexarArchivo = ({ selectedDoc, modo, handleCloseAnexar }) => {
                             </div>
                           </Item>
                         </Grid>
+
+                        <Grid size={4}>
+                          <Item>
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontWeight: "bold",
+                                  fontSize: "1rem",
+                                  color: "#666",
+                                }}
+                              >
+                                Nº Correlativo del documento
+                              </span>
+                              <span
+                                style={{ marginTop: 4, fontSize: "1.1rem" }}
+                              >
+                                {correlativo ? correlativo : "N/A"}
+                              </span>
+                            </div>
+                          </Item>
+                        </Grid>
+
                         <Grid size={4}>
                           <Item>
                             <div
@@ -712,18 +743,55 @@ const AnexarArchivo = ({ selectedDoc, modo, handleCloseAnexar }) => {
                         variant="outlined"
                         sx={{ m: 1, minWidth: 120 }}
                       >
-                        <TextField
-                          id="titulo"
-                          name="titulo"
-                          placeholder="Título del documento"
-                          defaultValue={titulo}
-                          //variant="outlined"
-                          //autoFocus
-                          required
-                          fullWidth
-                          onChange={(e) => setTitulo(e.target.value)}
-                        />
+                        <div className="flex flex-col w-full">
+                          <label
+                            htmlFor="descripcion"
+                            className="mb-1 text-sm font-medium text-gray-700"
+                          >
+                            Título del documento
+                          </label>
+
+                          <TextField
+                            id="titulo"
+                            name="titulo"
+                            placeholder="Título del documento"
+                            defaultValue={titulo}
+                            //variant="outlined"
+                            //autoFocus
+                            required
+                            fullWidth
+                            onChange={(e) => setTitulo(e.target.value)}
+                          />
+                        </div>
                       </FormControl>
+
+                      <FormControl
+                        variant="outlined"
+                        sx={{ m: 1, minWidth: 120 }}
+                      >
+                        <div className="flex flex-col w-full">
+                          <label
+                            htmlFor="descripcion"
+                            className="mb-1 text-sm font-medium text-gray-700"
+                          >
+                            Nº Correlativo del documento
+                          </label>
+
+                          <TextField
+                            id="correlativo_doc"
+                            name="correlativo_doc"
+                            placeholder="Nº Correlativo del documento"
+                            defaultValue={correlativo}
+                            //variant="outlined"
+                            //autoFocus
+                            required
+                            fullWidth
+                            type="number"
+                            onChange={(e) => setCorrelativo(e.target.value)}
+                          />
+                        </div>
+                      </FormControl>
+
                       <FormControl
                         variant="filled"
                         sx={{ m: 1, minWidth: 120 }}
@@ -877,7 +945,7 @@ const AnexarArchivo = ({ selectedDoc, modo, handleCloseAnexar }) => {
                       className="justify-center pt-6"
                     >
                       <Button type="submit" variant="contained">
-                        Anexar
+                        Modificar datos del documento
                       </Button>
                     </Stack>
                   </>

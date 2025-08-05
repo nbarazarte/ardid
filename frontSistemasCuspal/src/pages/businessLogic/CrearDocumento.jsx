@@ -61,6 +61,7 @@ const GuardarPuntoCuenta = () => {
   const [formSuccess, setFormSuccess] = useState(false);
   const [formSuccessMessage, setFormSuccessMessage] = useState();
   const [isLoading, setIsLoading] = useState(false);
+  const [correlativo_doc, setCorrelativo_doc] = useState("");
 
   // Seleccionar estados desde Redux
   const usuarioId = useSelector((state) => state.plantilla.usuarioId);
@@ -159,6 +160,7 @@ const GuardarPuntoCuenta = () => {
       const formData = new FormData();
       formData.append("archivo", archivo[0]);
       formData.append("str_titulo", titulo);
+      formData.append("correlativo_doc", correlativo_doc);
       formData.append("tipo_id", tipoDocumento);
       formData.append("estatus_id", status);
       formData.append("str_descripcion", descripcion);
@@ -293,6 +295,20 @@ const GuardarPuntoCuenta = () => {
                     required
                     fullWidth
                     onChange={(e) => setTitulo(e.target.value)}
+                  />
+                </FormControl>
+                <FormControl variant="outlined" sx={{ m: 1, minWidth: 120 }}>
+                  <TextField
+                    id="correlativo_doc"
+                    name="correlativo_doc"
+                    placeholder="Nº Correlativo del documento"
+                    defaultValue=""
+                    //variant="outlined"
+                    //autoFocus
+                    required
+                    fullWidth
+                    type="number"                    
+                    onChange={(e) => setCorrelativo_doc(e.target.value)}
                   />
                 </FormControl>
                 <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>

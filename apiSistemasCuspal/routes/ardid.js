@@ -147,6 +147,7 @@ router.post(
     try {
       const {
         str_titulo,
+        correlativo_doc,
         tipo_id,
         estatus_id,
         str_descripcion,
@@ -173,8 +174,8 @@ router.post(
         .padStart(4, "0");
       const result = await pool.query(
         `INSERT INTO "ardid".documentos 
-        (str_titulo, tipo_id, str_descripcion, fecha_documento, usuario_id, correlativo) 
-       VALUES ($1, $2, $3, $4, $5, $6) 
+        (str_titulo, tipo_id, str_descripcion, fecha_documento, usuario_id, correlativo, correlativo_doc) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7) 
        RETURNING *`,
         [
           str_titulo,
@@ -183,6 +184,7 @@ router.post(
           fecha_documento,
           usuario_id,
           ano + "-" + numCorrelativo,
+          correlativo_doc,
         ]
       );
 
@@ -282,6 +284,7 @@ router.put("/documentos/:id", async (req, res) => {
   const documentoId = req.params.id;
   const {
     str_titulo,
+    correlativo_doc,
     str_descripcion,
     fecha_documento,
     archivo_id,
@@ -292,8 +295,14 @@ router.put("/documentos/:id", async (req, res) => {
   try {
     // Actualizar datos del documento
     await pool.query(
-      'UPDATE "ardid".documentos SET str_titulo = $1, str_descripcion = $2, fecha_documento = $3 WHERE id = $4',
-      [str_titulo, str_descripcion, fecha_documento, documentoId]
+      'UPDATE "ardid".documentos SET str_titulo = $1, str_descripcion = $2, fecha_documento = $3, correlativo_doc= $5 WHERE id = $4',
+      [
+        str_titulo,
+        str_descripcion,
+        fecha_documento,
+        documentoId,
+        correlativo_doc,
+      ]
     );
 
     // Actualizar datos del archivo asociado

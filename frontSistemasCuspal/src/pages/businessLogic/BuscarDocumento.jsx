@@ -54,20 +54,21 @@ const BuscarPuntoCuenta = () => {
 
   // Filtrar los datos según el modelo de filtro
   const getFilteredRows = () => {
-    if (!filterModel || !filterModel.items || filterModel.items.length === 0) return documentos;
+    if (!filterModel || !filterModel.items || filterModel.items.length === 0)
+      return documentos;
     return documentos.filter((row) => {
       return filterModel.items.every((filter) => {
         if (!filter.value) return true;
         const value = row[filter.field]?.toString().toLowerCase();
         const filterValue = filter.value.toString().toLowerCase();
         switch (filter.operator) {
-          case 'contains':
+          case "contains":
             return value?.includes(filterValue);
-          case 'equals':
+          case "equals":
             return value === filterValue;
-          case 'startsWith':
+          case "startsWith":
             return value?.startsWith(filterValue);
-          case 'endsWith':
+          case "endsWith":
             return value?.endsWith(filterValue);
           default:
             return true;
@@ -147,7 +148,7 @@ const BuscarPuntoCuenta = () => {
   const columns = [
     {
       field: "correlativo",
-      headerName: "Correlativo",
+      headerName: "Nº Sistema",
       width: 150,
       renderCell: (params) => {
         // Icono de archivo con color según tipo de documento
@@ -166,6 +167,12 @@ const BuscarPuntoCuenta = () => {
           </div>
         );
       },
+    },
+    {
+      field: "correlativo_doc",
+      headerName: "Nº Original",
+      width: 200,
+      editable: true,
     },
     {
       field: "tipo",
@@ -372,7 +379,11 @@ const BuscarPuntoCuenta = () => {
             </IconButton>
           </Box>
           <Box mt={2} height="90%">
-            <AnexarArchivo selectedDoc={selectedDoc}  modo={modo} handleCloseAnexar={handleCloseAnexar} />
+            <AnexarArchivo
+              selectedDoc={selectedDoc}
+              modo={modo}
+              handleCloseAnexar={handleCloseAnexar}
+            />
           </Box>
         </Box>
       </Modal>
