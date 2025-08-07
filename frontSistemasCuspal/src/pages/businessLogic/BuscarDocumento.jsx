@@ -212,6 +212,12 @@ const BuscarPuntoCuenta = () => {
       width: 120,
     },
     {
+      field: "total_anexos",
+      headerName: "Anexos",
+      sortable: false,
+      width: 120,
+    },
+    {
       field: "str_ruta_archivo",
       headerName: "Acciones",
       sortable: false,
@@ -277,6 +283,8 @@ const BuscarPuntoCuenta = () => {
           headers,
         });
 
+        console.log(documentosGuardados);
+
         setDocumentos(documentosGuardados.data);
       } catch (error) {
         console.log(error);
@@ -284,7 +292,7 @@ const BuscarPuntoCuenta = () => {
     };
 
     fetchDocumentos();
-  }, [openAnexar]);
+  }, [openAnexar, openAnexar2]);
 
   const spanishLocale = {
     noRowsLabel: "Sin filas",

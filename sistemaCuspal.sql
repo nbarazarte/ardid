@@ -27,6 +27,66 @@ CREATE SCHEMA ardid;
 ALTER SCHEMA ardid OWNER TO postgres;
 
 --
+-- Name: log_documento_anexos_delete(); Type: FUNCTION; Schema: ardid; Owner: postgres
+--
+
+CREATE FUNCTION ardid.log_documento_anexos_delete() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    INSERT INTO ardid.documento_anexos_log(archivo_id, data)
+    VALUES (
+        OLD.id,
+        to_jsonb(OLD)
+    );
+    RETURN OLD;
+END;
+$$;
+
+
+ALTER FUNCTION ardid.log_documento_anexos_delete() OWNER TO postgres;
+
+--
+-- Name: log_documento_anexos_insert(); Type: FUNCTION; Schema: ardid; Owner: postgres
+--
+
+CREATE FUNCTION ardid.log_documento_anexos_insert() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    INSERT INTO ardid.documento_anexos_log(archivo_id, data)
+    VALUES (
+        NEW.id,
+        to_jsonb(NEW)
+    );
+    RETURN NEW;
+END;
+$$;
+
+
+ALTER FUNCTION ardid.log_documento_anexos_insert() OWNER TO postgres;
+
+--
+-- Name: log_documento_anexos_update(); Type: FUNCTION; Schema: ardid; Owner: postgres
+--
+
+CREATE FUNCTION ardid.log_documento_anexos_update() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    INSERT INTO ardid.documento_anexos_log(archivo_id, data)
+    VALUES (
+        NEW.id,
+        to_jsonb(NEW)
+    );
+    RETURN NEW;
+END;
+$$;
+
+
+ALTER FUNCTION ardid.log_documento_anexos_update() OWNER TO postgres;
+
+--
 -- Name: log_documento_archivos_delete(); Type: FUNCTION; Schema: ardid; Owner: postgres
 --
 
@@ -251,6 +311,65 @@ ALTER SEQUENCE ardid.datos_maestro_id_seq OWNED BY ardid.datos_maestro.id;
 
 
 --
+-- Name: documento_anexos; Type: TABLE; Schema: ardid; Owner: postgres
+--
+
+CREATE TABLE ardid.documento_anexos (
+    id bigint NOT NULL,
+    documento_id bigint NOT NULL,
+    str_ruta_archivo text NOT NULL,
+    bol_eliminado boolean DEFAULT false NOT NULL,
+    fecha_creacion timestamp with time zone DEFAULT now() NOT NULL,
+    usuario_id bigint,
+    str_observacion text
+);
+
+
+ALTER TABLE ardid.documento_anexos OWNER TO postgres;
+
+--
+-- Name: documento_anexos_id_seq; Type: SEQUENCE; Schema: ardid; Owner: postgres
+--
+
+ALTER TABLE ardid.documento_anexos ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME ardid.documento_anexos_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: documento_anexos_log; Type: TABLE; Schema: ardid; Owner: postgres
+--
+
+CREATE TABLE ardid.documento_anexos_log (
+    id bigint NOT NULL,
+    archivo_id bigint NOT NULL,
+    data jsonb NOT NULL,
+    fecha_log timestamp with time zone DEFAULT now()
+);
+
+
+ALTER TABLE ardid.documento_anexos_log OWNER TO postgres;
+
+--
+-- Name: documento_anexos_log_id_seq; Type: SEQUENCE; Schema: ardid; Owner: postgres
+--
+
+ALTER TABLE ardid.documento_anexos_log ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME ardid.documento_anexos_log_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: documento_archivos; Type: TABLE; Schema: ardid; Owner: postgres
 --
 
@@ -435,7 +554,10 @@ CREATE VIEW ardid.view_documentos AS
     u.username AS usuario,
     ( SELECT count(*) AS count
            FROM ardid.documento_archivos da_count
-          WHERE ((da_count.documento_id = d.id) AND (da_count.bol_eliminado = false))) AS total_archivos
+          WHERE ((da_count.documento_id = d.id) AND (da_count.bol_eliminado = false))) AS total_archivos,
+    ( SELECT count(*) AS count
+           FROM ardid.documento_anexos da_count
+          WHERE ((da_count.documento_id = d.id) AND (da_count.bol_eliminado = false))) AS total_anexos
    FROM ((((ardid.documentos d
      LEFT JOIN ardid.datos_maestro dm1 ON ((dm1.id = d.tipo_id)))
      LEFT JOIN ardid.documento_archivos da ON ((da.documento_id = d.id)))
@@ -445,6 +567,30 @@ CREATE VIEW ardid.view_documentos AS
 
 
 ALTER VIEW ardid.view_documentos OWNER TO postgres;
+
+--
+-- Name: view_documentos_anexos; Type: VIEW; Schema: ardid; Owner: postgres
+--
+
+CREATE VIEW ardid.view_documentos_anexos AS
+ SELECT d.id,
+    da.id AS archivo_id,
+    d.correlativo,
+    d.correlativo_doc,
+    d.str_titulo AS titulo,
+    da.str_ruta_archivo,
+    d.str_descripcion AS descripcion,
+    d.fecha_documento,
+    to_char(da.fecha_creacion, 'DD-MM-YYYY HH24:MI:SS'::text) AS fecha_creacion,
+    u.username AS usuario,
+    da.str_observacion AS observacion
+   FROM ((ardid.documentos d
+     JOIN ardid.documento_anexos da ON ((da.documento_id = d.id)))
+     JOIN public.usuarios u ON ((u.id = da.usuario_id)))
+  ORDER BY da.fecha_creacion DESC;
+
+
+ALTER VIEW ardid.view_documentos_anexos OWNER TO postgres;
 
 --
 -- Name: view_documentos_archivos; Type: VIEW; Schema: ardid; Owner: postgres
@@ -800,11 +946,11 @@ COPY ardid.correlativos (id, id_tipo, ano, correlativo) FROM stdin;
 42	12	2022	1
 43	12	2023	1
 44	12	2024	1
-27	10	2025	1
 45	12	2025	1
-9	6	2025	1
 36	11	2025	2
-18	7	2025	2
+9	6	2025	3
+18	7	2025	3
+27	10	2025	2
 \.
 
 
@@ -826,10 +972,58 @@ COPY ardid.datos_maestro (id, str_tipo, str_nombre, str_descripcion, bol_elimina
 
 
 --
+-- Data for Name: documento_anexos; Type: TABLE DATA; Schema: ardid; Owner: postgres
+--
+
+COPY ardid.documento_anexos (id, documento_id, str_ruta_archivo, bol_eliminado, fecha_creacion, usuario_id, str_observacion) FROM stdin;
+10	4	/var/www/uploads/1754594143166-DER-ARDID.png	f	2025-08-07 15:15:43.168712-04	34	eter
+11	4	/var/www/uploads/1754594176452-descarga.jpeg	f	2025-08-07 15:16:16.453768-04	34	erte
+\.
+
+
+--
+-- Data for Name: documento_anexos_log; Type: TABLE DATA; Schema: ardid; Owner: postgres
+--
+
+COPY ardid.documento_anexos_log (id, archivo_id, data, fecha_log) FROM stdin;
+1	2	{"id": 2, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T13:52:30.427025-04:00", "str_observacion": "Observacion del anexo", "str_ruta_archivo": "/var/www/uploads/1754589150421-Captura_desde_2025-08-04_11-36-50.png"}	2025-08-07 13:52:30.427025-04
+2	3	{"id": 3, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T13:56:55.589357-04:00", "str_observacion": "hola", "str_ruta_archivo": "/var/www/uploads/1754589415574-descarga.jpeg"}	2025-08-07 13:56:55.589357-04
+3	4	{"id": 4, "usuario_id": 34, "documento_id": 3, "bol_eliminado": false, "fecha_creacion": "2025-08-07T14:15:13.828657-04:00", "str_observacion": "epale", "str_ruta_archivo": "/var/www/uploads/1754590513825-descarga.jpeg"}	2025-08-07 14:15:13.828657-04
+4	3	{"id": 3, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T13:56:55.589357-04:00", "str_observacion": "hola", "str_ruta_archivo": "/var/www/uploads/1754589415574-descarga.jpeg"}	2025-08-07 14:28:15.810597-04
+5	3	{"id": 3, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T13:56:55.589357-04:00", "str_observacion": "hola", "str_ruta_archivo": "/var/www/uploads/1754589415574-descarga.jpeg"}	2025-08-07 14:28:15.857805-04
+6	2	{"id": 2, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T13:52:30.427025-04:00", "str_observacion": "Observacion del anexo", "str_ruta_archivo": "/var/www/uploads/1754589150421-Captura_desde_2025-08-04_11-36-50.png"}	2025-08-07 14:29:38.888778-04
+7	2	{"id": 2, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T13:52:30.427025-04:00", "str_observacion": "Observacion del anexo", "str_ruta_archivo": "/var/www/uploads/1754589150421-Captura_desde_2025-08-04_11-36-50.png"}	2025-08-07 14:29:38.893446-04
+8	5	{"id": 5, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T14:29:49.318971-04:00", "str_observacion": "epale", "str_ruta_archivo": "/var/www/uploads/1754591389315-descarga.jpeg"}	2025-08-07 14:29:49.318971-04
+9	5	{"id": 5, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:29:49.318971-04:00", "str_observacion": "epale", "str_ruta_archivo": "/var/www/uploads/1754591389315-descarga.jpeg"}	2025-08-07 14:29:55.519888-04
+10	5	{"id": 5, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:29:49.318971-04:00", "str_observacion": "epale", "str_ruta_archivo": "/var/www/uploads/1754591389315-descarga.jpeg"}	2025-08-07 14:29:55.568101-04
+11	6	{"id": 6, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T14:30:38.208514-04:00", "str_observacion": "hola", "str_ruta_archivo": "/var/www/uploads/1754591438207-descarga.jpeg"}	2025-08-07 14:30:38.208514-04
+12	7	{"id": 7, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T14:30:50.76419-04:00", "str_observacion": "hola2", "str_ruta_archivo": "/var/www/uploads/1754591450759-DER-ARDID.png"}	2025-08-07 14:30:50.76419-04
+13	7	{"id": 7, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:30:50.76419-04:00", "str_observacion": "hola2", "str_ruta_archivo": "/var/www/uploads/1754591450759-DER-ARDID.png"}	2025-08-07 14:31:08.884497-04
+14	7	{"id": 7, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:30:50.76419-04:00", "str_observacion": "hola2", "str_ruta_archivo": "/var/www/uploads/1754591450759-DER-ARDID.png"}	2025-08-07 14:31:08.933417-04
+15	6	{"id": 6, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:30:38.208514-04:00", "str_observacion": "hola", "str_ruta_archivo": "/var/www/uploads/1754591438207-descarga.jpeg"}	2025-08-07 14:31:11.798183-04
+16	6	{"id": 6, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:30:38.208514-04:00", "str_observacion": "hola", "str_ruta_archivo": "/var/www/uploads/1754591438207-descarga.jpeg"}	2025-08-07 14:31:11.846324-04
+17	8	{"id": 8, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T14:32:55.227388-04:00", "str_observacion": "tryrty", "str_ruta_archivo": "/var/www/uploads/1754591575221-DER-ARDID.png"}	2025-08-07 14:32:55.227388-04
+18	9	{"id": 9, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T14:32:59.781377-04:00", "str_observacion": "tryrty", "str_ruta_archivo": "/var/www/uploads/1754591579780-DER-ARDID.png"}	2025-08-07 14:32:59.781377-04
+19	8	{"id": 8, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:32:55.227388-04:00", "str_observacion": "tryrty", "str_ruta_archivo": "/var/www/uploads/1754591575221-DER-ARDID.png"}	2025-08-07 15:11:16.416226-04
+20	8	{"id": 8, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:32:55.227388-04:00", "str_observacion": "tryrty", "str_ruta_archivo": "/var/www/uploads/1754591575221-DER-ARDID.png"}	2025-08-07 15:11:16.447649-04
+21	9	{"id": 9, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:32:59.781377-04:00", "str_observacion": "tryrty", "str_ruta_archivo": "/var/www/uploads/1754591579780-DER-ARDID.png"}	2025-08-07 15:14:26.340177-04
+22	9	{"id": 9, "usuario_id": 34, "documento_id": 4, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:32:59.781377-04:00", "str_observacion": "tryrty", "str_ruta_archivo": "/var/www/uploads/1754591579780-DER-ARDID.png"}	2025-08-07 15:14:26.371262-04
+23	4	{"id": 4, "usuario_id": 34, "documento_id": 3, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:15:13.828657-04:00", "str_observacion": "epale", "str_ruta_archivo": "/var/www/uploads/1754590513825-descarga.jpeg"}	2025-08-07 15:15:35.291398-04
+24	4	{"id": 4, "usuario_id": 34, "documento_id": 3, "bol_eliminado": true, "fecha_creacion": "2025-08-07T14:15:13.828657-04:00", "str_observacion": "epale", "str_ruta_archivo": "/var/www/uploads/1754590513825-descarga.jpeg"}	2025-08-07 15:15:35.293884-04
+25	10	{"id": 10, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T15:15:43.168712-04:00", "str_observacion": "eter", "str_ruta_archivo": "/var/www/uploads/1754594143166-DER-ARDID.png"}	2025-08-07 15:15:43.168712-04
+26	11	{"id": 11, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T15:16:16.453768-04:00", "str_observacion": "erte", "str_ruta_archivo": "/var/www/uploads/1754594176452-descarga.jpeg"}	2025-08-07 15:16:16.453768-04
+\.
+
+
+--
 -- Data for Name: documento_archivos; Type: TABLE DATA; Schema: ardid; Owner: postgres
 --
 
 COPY ardid.documento_archivos (id, documento_id, str_ruta_archivo, estatus_id, bol_eliminado, fecha_creacion, str_observacion, usuario_id) FROM stdin;
+3	3	/var/www/uploads/1754578768717-sample-local-pdf.pdf	5	f	2025-08-07 10:59:28.731466-04	\N	34
+4	4	/var/www/uploads/1754588238511-sample-local-pdf.pdf	4	f	2025-08-07 13:37:18.556015-04	\N	34
+5	4	/var/www/uploads/1754588260933-cotizacion.pdf	4	f	2025-08-07 13:37:40.934766-04	ssf	34
+6	4	/var/www/uploads/1754594164467-sample-local-pdf.pdf	4	f	2025-08-07 15:16:04.472635-04	ertet	34
 \.
 
 
@@ -838,6 +1032,17 @@ COPY ardid.documento_archivos (id, documento_id, str_ruta_archivo, estatus_id, b
 --
 
 COPY ardid.documento_archivos_log (id, archivo_id, data, fecha_log) FROM stdin;
+1	1	{"id": 1, "estatus_id": 4, "usuario_id": 34, "documento_id": 1, "bol_eliminado": false, "fecha_creacion": "2025-08-05T11:21:34.646773-04:00", "str_observacion": null, "str_ruta_archivo": "/var/www/uploads/1754407294636-sample-local-pdf.pdf"}	2025-08-05 11:21:34.646773-04
+2	1	{"id": 1, "estatus_id": 4, "usuario_id": 34, "documento_id": 1, "bol_eliminado": false, "fecha_creacion": "2025-08-05T11:21:34.646773-04:00", "str_observacion": null, "str_ruta_archivo": "/var/www/uploads/1754407294636-sample-local-pdf.pdf"}	2025-08-07 10:40:58.138055-04
+3	2	{"id": 2, "estatus_id": 5, "usuario_id": 34, "documento_id": 2, "bol_eliminado": false, "fecha_creacion": "2025-08-07T10:49:21.07866-04:00", "str_observacion": null, "str_ruta_archivo": "/var/www/uploads/1754578161056-sample-local-pdf.pdf"}	2025-08-07 10:49:21.07866-04
+4	2	{"id": 2, "estatus_id": 5, "usuario_id": 34, "documento_id": 2, "bol_eliminado": true, "fecha_creacion": "2025-08-07T10:49:21.07866-04:00", "str_observacion": null, "str_ruta_archivo": "/var/www/uploads/1754578161056-sample-local-pdf.pdf"}	2025-08-07 10:49:43.055104-04
+5	2	{"id": 2, "estatus_id": 5, "usuario_id": 34, "documento_id": 2, "bol_eliminado": true, "fecha_creacion": "2025-08-07T10:49:21.07866-04:00", "str_observacion": null, "str_ruta_archivo": "/var/www/uploads/1754578161056-sample-local-pdf.pdf"}	2025-08-07 10:49:43.056896-04
+6	3	{"id": 3, "estatus_id": 5, "usuario_id": 34, "documento_id": 3, "bol_eliminado": false, "fecha_creacion": "2025-08-07T10:59:28.731466-04:00", "str_observacion": null, "str_ruta_archivo": "/var/www/uploads/1754578768717-sample-local-pdf.pdf"}	2025-08-07 10:59:28.731466-04
+7	4	{"id": 4, "estatus_id": 4, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T13:37:18.556015-04:00", "str_observacion": null, "str_ruta_archivo": "/var/www/uploads/1754588238511-sample-local-pdf.pdf"}	2025-08-07 13:37:18.556015-04
+8	5	{"id": 5, "estatus_id": 4, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T13:37:40.934766-04:00", "str_observacion": null, "str_ruta_archivo": "/var/www/uploads/1754588260933-cotizacion.pdf"}	2025-08-07 13:37:40.934766-04
+9	5	{"id": 5, "estatus_id": 4, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T13:37:40.934766-04:00", "str_observacion": "ssf", "str_ruta_archivo": "/var/www/uploads/1754588260933-cotizacion.pdf"}	2025-08-07 13:37:41.95148-04
+10	6	{"id": 6, "estatus_id": 4, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T15:16:04.472635-04:00", "str_observacion": null, "str_ruta_archivo": "/var/www/uploads/1754594164467-sample-local-pdf.pdf"}	2025-08-07 15:16:04.472635-04
+11	6	{"id": 6, "estatus_id": 4, "usuario_id": 34, "documento_id": 4, "bol_eliminado": false, "fecha_creacion": "2025-08-07T15:16:04.472635-04:00", "str_observacion": "ertet", "str_ruta_archivo": "/var/www/uploads/1754594164467-sample-local-pdf.pdf"}	2025-08-07 15:16:05.490619-04
 \.
 
 
@@ -846,6 +1051,8 @@ COPY ardid.documento_archivos_log (id, archivo_id, data, fecha_log) FROM stdin;
 --
 
 COPY ardid.documentos (id, str_titulo, tipo_id, str_descripcion, fecha_documento, bol_eliminado, fecha_creacion, usuario_id, correlativo, correlativo_doc) FROM stdin;
+3	Prueba	7	asdasd	2025-08-07	f	2025-08-07 10:59:28.724821-04	34	2025-0002	
+4	Hola	10	Hola	2025-08-07	f	2025-08-07 13:37:18.519621-04	34	2025-0001	
 \.
 
 
@@ -854,6 +1061,14 @@ COPY ardid.documentos (id, str_titulo, tipo_id, str_descripcion, fecha_documento
 --
 
 COPY ardid.documentos_log (id, documento_id, data, fecha_log) FROM stdin;
+1	1	{"id": 1, "tipo_id": 6, "str_titulo": "Hola", "usuario_id": 34, "correlativo": "2025-0001", "bol_eliminado": false, "fecha_creacion": "2025-08-05T11:21:34.643725-04:00", "correlativo_doc": "12345678", "fecha_documento": "2025-08-05", "str_descripcion": "dgdfgd"}	2025-08-05 11:21:34.643725-04
+2	1	{"id": 1, "tipo_id": 6, "str_titulo": "Hola", "usuario_id": 34, "correlativo": "2025-0001", "bol_eliminado": false, "fecha_creacion": "2025-08-05T11:21:34.643725-04:00", "correlativo_doc": "12345678", "fecha_documento": "2025-08-05", "str_descripcion": "dgdfgd"}	2025-08-07 10:40:58.141197-04
+3	2	{"id": 2, "tipo_id": 6, "str_titulo": "Prueba", "usuario_id": 34, "correlativo": "2025-0002", "bol_eliminado": false, "fecha_creacion": "2025-08-07T10:49:21.076282-04:00", "correlativo_doc": "", "fecha_documento": "2025-08-07", "str_descripcion": "qweqwe"}	2025-08-07 10:49:21.076282-04
+4	2	{"id": 2, "tipo_id": 6, "str_titulo": "Prueba", "usuario_id": 34, "correlativo": "2025-0002", "bol_eliminado": false, "fecha_creacion": "2025-08-07T10:49:21.076282-04:00", "correlativo_doc": "", "fecha_documento": "2025-08-07", "str_descripcion": "qweqwe"}	2025-08-07 10:49:43.058855-04
+5	3	{"id": 3, "tipo_id": 7, "str_titulo": "Prueba", "usuario_id": 34, "correlativo": "2025-0002", "bol_eliminado": false, "fecha_creacion": "2025-08-07T10:59:28.724821-04:00", "correlativo_doc": "", "fecha_documento": "2025-08-07", "str_descripcion": "asdasd"}	2025-08-07 10:59:28.724821-04
+6	4	{"id": 4, "tipo_id": 10, "str_titulo": "Hola", "usuario_id": 34, "correlativo": "2025-0001", "bol_eliminado": false, "fecha_creacion": "2025-08-07T13:37:18.519621-04:00", "correlativo_doc": "", "fecha_documento": "2025-08-07", "str_descripcion": "Hola"}	2025-08-07 13:37:18.519621-04
+7	4	{"id": 4, "tipo_id": 10, "str_titulo": "Hola", "usuario_id": 34, "correlativo": "2025-0001", "bol_eliminado": false, "fecha_creacion": "2025-08-07T13:37:18.519621-04:00", "correlativo_doc": "", "fecha_documento": "2025-08-07", "str_descripcion": "Hola"}	2025-08-07 13:37:41.950124-04
+8	4	{"id": 4, "tipo_id": 10, "str_titulo": "Hola", "usuario_id": 34, "correlativo": "2025-0001", "bol_eliminado": false, "fecha_creacion": "2025-08-07T13:37:18.519621-04:00", "correlativo_doc": "", "fecha_documento": "2025-08-07", "str_descripcion": "Hola"}	2025-08-07 15:16:05.470669-04
 \.
 
 
@@ -862,6 +1077,7 @@ COPY ardid.documentos_log (id, documento_id, data, fecha_log) FROM stdin;
 --
 
 COPY public.auth_tokens (id, user_id, token, created_at, expires_at, used) FROM stdin;
+408	34	eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MzQsInVzZXJuYW1lIjoibmJhcmF6YXJ0ZSIsImlhdCI6MTc1NDU5MzA4MSwiZXhwIjoxNzU0NTk2NjgxfQ.3qfxrgAkvuFaEdsSKdtVB8uas-ZcOM1CfKDu00rRaTM	2025-08-07 14:58:01.418088	2025-08-07 15:58:01.417	f
 \.
 
 
@@ -932,38 +1148,52 @@ SELECT pg_catalog.setval('ardid.datos_maestro_id_seq', 12, true);
 
 
 --
+-- Name: documento_anexos_id_seq; Type: SEQUENCE SET; Schema: ardid; Owner: postgres
+--
+
+SELECT pg_catalog.setval('ardid.documento_anexos_id_seq', 11, true);
+
+
+--
+-- Name: documento_anexos_log_id_seq; Type: SEQUENCE SET; Schema: ardid; Owner: postgres
+--
+
+SELECT pg_catalog.setval('ardid.documento_anexos_log_id_seq', 26, true);
+
+
+--
 -- Name: documento_archivos_id_seq; Type: SEQUENCE SET; Schema: ardid; Owner: postgres
 --
 
-SELECT pg_catalog.setval('ardid.documento_archivos_id_seq', 1, false);
+SELECT pg_catalog.setval('ardid.documento_archivos_id_seq', 6, true);
 
 
 --
 -- Name: documento_archivos_log_id_seq; Type: SEQUENCE SET; Schema: ardid; Owner: postgres
 --
 
-SELECT pg_catalog.setval('ardid.documento_archivos_log_id_seq', 1, false);
+SELECT pg_catalog.setval('ardid.documento_archivos_log_id_seq', 11, true);
 
 
 --
 -- Name: documentos_id_seq; Type: SEQUENCE SET; Schema: ardid; Owner: postgres
 --
 
-SELECT pg_catalog.setval('ardid.documentos_id_seq', 1, false);
+SELECT pg_catalog.setval('ardid.documentos_id_seq', 4, true);
 
 
 --
 -- Name: documentos_log_id_seq; Type: SEQUENCE SET; Schema: ardid; Owner: postgres
 --
 
-SELECT pg_catalog.setval('ardid.documentos_log_id_seq', 1, false);
+SELECT pg_catalog.setval('ardid.documentos_log_id_seq', 8, true);
 
 
 --
 -- Name: auth_tokens_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.auth_tokens_id_seq', 405, true);
+SELECT pg_catalog.setval('public.auth_tokens_id_seq', 408, true);
 
 
 --
@@ -1022,6 +1252,22 @@ ALTER TABLE ONLY ardid.correlativos
 
 ALTER TABLE ONLY ardid.datos_maestro
     ADD CONSTRAINT datos_maestro_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: documento_anexos_log documento_anexos_log_pkey; Type: CONSTRAINT; Schema: ardid; Owner: postgres
+--
+
+ALTER TABLE ONLY ardid.documento_anexos_log
+    ADD CONSTRAINT documento_anexos_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: documento_anexos documento_anexos_pkey; Type: CONSTRAINT; Schema: ardid; Owner: postgres
+--
+
+ALTER TABLE ONLY ardid.documento_anexos
+    ADD CONSTRAINT documento_anexos_pkey PRIMARY KEY (id);
 
 
 --
@@ -1121,6 +1367,27 @@ ALTER TABLE ONLY public.usuarios
 
 
 --
+-- Name: documento_anexos trigger_log_documento_anexos; Type: TRIGGER; Schema: ardid; Owner: postgres
+--
+
+CREATE TRIGGER trigger_log_documento_anexos AFTER INSERT ON ardid.documento_anexos FOR EACH ROW EXECUTE FUNCTION ardid.log_documento_anexos_insert();
+
+
+--
+-- Name: documento_anexos trigger_log_documento_anexos_delete; Type: TRIGGER; Schema: ardid; Owner: postgres
+--
+
+CREATE TRIGGER trigger_log_documento_anexos_delete AFTER DELETE ON ardid.documento_anexos FOR EACH ROW EXECUTE FUNCTION ardid.log_documento_anexos_delete();
+
+
+--
+-- Name: documento_anexos trigger_log_documento_anexos_update; Type: TRIGGER; Schema: ardid; Owner: postgres
+--
+
+CREATE TRIGGER trigger_log_documento_anexos_update AFTER UPDATE ON ardid.documento_anexos FOR EACH ROW EXECUTE FUNCTION ardid.log_documento_anexos_update();
+
+
+--
 -- Name: documento_archivos trigger_log_documento_archivos; Type: TRIGGER; Schema: ardid; Owner: postgres
 --
 
@@ -1167,6 +1434,14 @@ CREATE TRIGGER trigger_log_documentos_update AFTER UPDATE ON ardid.documentos FO
 --
 
 ALTER TABLE ONLY ardid.documento_archivos
+    ADD CONSTRAINT fk_documento_id FOREIGN KEY (documento_id) REFERENCES ardid.documentos(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: documento_anexos fk_documento_id; Type: FK CONSTRAINT; Schema: ardid; Owner: postgres
+--
+
+ALTER TABLE ONLY ardid.documento_anexos
     ADD CONSTRAINT fk_documento_id FOREIGN KEY (documento_id) REFERENCES ardid.documentos(id) ON UPDATE CASCADE ON DELETE CASCADE;
 
 

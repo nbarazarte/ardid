@@ -18,7 +18,7 @@ export default function Copyright(props) {
     >
       {/* {'Copyright © '} */}
       GCIA. General de Tecnología de la Información y Comunicaciones <br />
-      GCIA. de Desarrollo de Proyectos Tecnologicos
+      GCIA. de Desarrollo de Proyectos Tecnológicos
       <br />
       <Link color="inherit" href="https://cuspal.gob.ve/">
         Cuspal {new Date().getFullYear()}

@@ -120,7 +120,7 @@ router.post("/logout", async (req, res) => {
   }
 });
 
-//######## SISTEMA DE PUNTO DE CUENTA #######################
+//######## SISTEMA DE ARDID #######################
 
 // Obtener los tipos y estatus de los documentos
 router.get("/datos_maestro", async (req, res) => {

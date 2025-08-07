@@ -277,8 +277,6 @@ const AnexarArchivo = ({ selectedDoc, modo, handleCloseAnexar }) => {
       setOpenDeleteModal(false);
       setSelectedDocument(null);
 
-      console.log(response[0].data);
-
       if (response[0].data == "Documento eliminado") {
         handleCloseAnexar();
       }

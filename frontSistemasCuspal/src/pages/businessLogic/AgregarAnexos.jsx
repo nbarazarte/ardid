@@ -76,7 +76,7 @@ const VisuallyHiddenInput = styled("input")({
   width: 1,
 });
 
-const AgregarAnexos = ({ selectedDoc, handleCloseAnexar }) => {
+const AgregarAnexos = ({ selectedDoc, handleCloseAnexar2 }) => {
   const getFileName = (ext) => {
     const now = new Date();
     const pad = (n) => n.toString().padStart(2, "0");
@@ -233,10 +233,8 @@ const AgregarAnexos = ({ selectedDoc, handleCloseAnexar }) => {
       setOpenDeleteModal(false);
       setSelectedDocument(null);
 
-      console.log(response[0].data);
-
       if (response[0].data == "Anexo eliminado") {
-        handleCloseAnexar();
+        handleCloseAnexar2();
       }
 
       //window.location.href = "/buscar";
