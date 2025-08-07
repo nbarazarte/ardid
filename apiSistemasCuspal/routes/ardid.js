@@ -172,6 +172,8 @@ router.post(
       let numCorrelativo = correlativo.rows[0].correlativo
         .toString()
         .padStart(4, "0");
+
+        
       const result = await pool.query(
         `INSERT INTO "ardid".documentos 
         (str_titulo, tipo_id, str_descripcion, fecha_documento, usuario_id, correlativo, correlativo_doc) 

@@ -297,6 +297,7 @@ const GuardarPuntoCuenta = () => {
                     onChange={(e) => setTitulo(e.target.value)}
                   />
                 </FormControl>
+
                 <FormControl variant="outlined" sx={{ m: 1, minWidth: 120 }}>
                   <TextField
                     id="correlativo_doc"
@@ -307,10 +308,10 @@ const GuardarPuntoCuenta = () => {
                     //autoFocus
                     required
                     fullWidth
-                    type="number"                    
                     onChange={(e) => setCorrelativo_doc(e.target.value)}
                   />
                 </FormControl>
+
                 <FormControl variant="filled" sx={{ m: 1, minWidth: 120 }}>
                   <InputLabel id="tipo-label">Tipo de documento</InputLabel>
                   <Select
