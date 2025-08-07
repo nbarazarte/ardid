@@ -436,7 +436,7 @@ const AnexarArchivo = ({ selectedDoc, modo, handleCloseAnexar }) => {
 
       // Ejecuta ambas promesas en paralelo y obtén la respuesta de anexar
       const [anexarResponse] = await Promise.all([
-        axios.post(`${url}anexarDocumentos/upload`, formData, {
+        axios.post(`${url}subirDocumentos/upload`, formData, {
           headers: {
             "Content-Type": "multipart/form-data",
             Authorization: `Bearer ${tokenApi}`,
@@ -869,7 +869,7 @@ const AnexarArchivo = ({ selectedDoc, modo, handleCloseAnexar }) => {
                         tabIndex={-1}
                         startIcon={<CloudUploadIcon />}
                       >
-                        Seleccione un archivo
+                        Seleccione el documento
                         <VisuallyHiddenInput
                           required
                           id="archivo"

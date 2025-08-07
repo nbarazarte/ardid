@@ -389,6 +389,7 @@ const GuardarPuntoCuenta = () => {
                       const tiposPermitidos = [
                         "application/pdf",
                         //"image/jpeg",
+                        //"image/jpg",
                         //"image/png",
                       ];
                       if (file && !tiposPermitidos.includes(file.type)) {

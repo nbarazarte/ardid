@@ -1,21 +1,20 @@
-import { useState, useEffect, Fragment, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import Box from "@mui/material/Box";
 import { DataGrid } from "@mui/x-data-grid";
 import axios from "axios";
-import Lottie from "lottie-react";
-import FileUploadedActa from "../../assets/LottieFiles/Animation - 1751744696926.json";
-import FileUploadedPunto from "../../assets/LottieFiles/Animation - 1751814764705.json";
 import PreviewIcon from "@mui/icons-material/Preview";
 import AddToPhotosIcon from "@mui/icons-material/AddToPhotos";
+import AddPhotoAlternateIcon from "@mui/icons-material/AddPhotoAlternate";
 import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
 import Tooltip from "@mui/material/Tooltip";
 import { Modal, Typography, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import AnexarArchivo from "./AnexarArchivo";
+import VerModificarEliminarDocumento from "./VerModificarEliminarDocumento";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import AgregarAnexos from "./AgregarAnexos";
 
 const BuscarPuntoCuenta = () => {
   const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
@@ -144,6 +143,7 @@ const BuscarPuntoCuenta = () => {
   };
 
   const [openAnexar, setOpenAnexar] = useState(false);
+  const [openAnexar2, setOpenAnexar2] = useState(false);
 
   const columns = [
     {
@@ -230,12 +230,21 @@ const BuscarPuntoCuenta = () => {
                   </button>
                 </Tooltip>
 
-                <Tooltip title="Anexar archivo" arrow>
+                <Tooltip title="Modificar datos" arrow>
                   <button
                     onClick={() => handleOpenAnexar(params.row, "editar")}
                     className="text-orange-500 hover:underline"
                   >
                     <AddToPhotosIcon fontSize="small" />
+                  </button>
+                </Tooltip>
+
+                <Tooltip title="Anexar archivos" arrow>
+                  <button
+                    onClick={() => handleOpenAnexar2(params.row)}
+                    className="text-green-500 hover:underline"
+                  >
+                    <AddPhotoAlternateIcon fontSize="small" />
                   </button>
                 </Tooltip>
               </div>
@@ -253,6 +262,13 @@ const BuscarPuntoCuenta = () => {
   };
 
   const handleCloseAnexar = () => setOpenAnexar(false);
+
+  const handleOpenAnexar2 = (doc) => {
+    setSelectedDoc(doc);
+    setOpenAnexar2(true);
+  };
+
+  const handleCloseAnexar2 = () => setOpenAnexar2(false);
 
   useEffect(() => {
     const fetchDocumentos = async () => {
@@ -365,7 +381,7 @@ const BuscarPuntoCuenta = () => {
         />
       </Box>
 
-      {/* Anexar otro documento */}
+      {/* Ver, Modificar y Eliminar Documento */}
       <Modal open={openAnexar} onClose={handleCloseAnexar}>
         <Box sx={style}>
           <Box
@@ -379,10 +395,32 @@ const BuscarPuntoCuenta = () => {
             </IconButton>
           </Box>
           <Box mt={2} height="90%">
-            <AnexarArchivo
+            <VerModificarEliminarDocumento
               selectedDoc={selectedDoc}
               modo={modo}
               handleCloseAnexar={handleCloseAnexar}
+            />
+          </Box>
+        </Box>
+      </Modal>
+
+      {/* Anexos del Documento */}
+      <Modal open={openAnexar2} onClose={handleCloseAnexar2}>
+        <Box sx={style}>
+          <Box
+            display="flex"
+            justifyContent="space-between"
+            alignItems="center"
+          >
+            <Typography variant="h6">Datos anexos del documento</Typography>
+            <IconButton onClick={handleCloseAnexar2}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+          <Box mt={2} height="90%">
+            <AgregarAnexos
+              selectedDoc={selectedDoc}
+              handleCloseAnexar2={handleCloseAnexar2}
             />
           </Box>
         </Box>

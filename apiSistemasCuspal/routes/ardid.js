@@ -210,9 +210,9 @@ router.post(
   }
 );
 
-//Anexar un documento
+//Agregar nuevo archivo al documento
 router.post(
-  "/anexarDocumentos/upload",
+  "/subirDocumentos/upload",
   upload.single("archivo"),
   async (req, res) => {
     try {
@@ -243,6 +243,33 @@ router.post(
   }
 );
 
+//Agregar anexos al documento
+router.post("/anexar/upload", upload.single("archivo"), async (req, res) => {
+  try {
+    const { documento_id, usuario_id, observacion } = req.body;
+    const archivo = req.file;
+
+    if (!archivo) {
+      return res.status(400).send("Archivo inválido o no enviado");
+    }
+
+    const rutaRelativa = `/var/www/uploads/${archivo.filename}`;
+
+    //Guardo la ruta del archivo en esta tabla:
+    const result = await pool.query(
+      `INSERT INTO "ardid".documento_anexos(documento_id, str_ruta_archivo, usuario_id, str_observacion)
+       VALUES ($1, $2, $3, $4) 
+       RETURNING *`,
+      [documento_id, rutaRelativa, usuario_id, observacion]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error("Error al subir anexo:", err.message);
+    res.status(500).send("Error en el servidor al subir el anexo");
+  }
+});
+
 // Obtener todos los documentos
 router.get("/documentos", async (req, res) => {
   try {
@@ -268,6 +295,28 @@ router.get("/archivos_documentos", async (req, res) => {
 id as documento_id, archivo_id, correlativo, titulo, tipo_id, tipo, estatus_id, estatus, str_ruta_archivo, descripcion, fecha_documento, fecha_creacion, usuario, observacion
 from (
         SELECT * FROM "ardid".view_documentos_archivos where id = $1
+      ) as ar`,
+      [documento_id]
+    );
+
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Error en el servidor");
+  }
+});
+
+// Obtener todos los archivos asociados a un documento
+router.get("/archivos_anexos", async (req, res) => {
+  try {
+    const { documento_id } = req.query;
+
+    let result = await pool.query(
+      `select row_number() OVER (ORDER BY ar.id) AS id, 
+
+id as documento_id, archivo_id, correlativo, titulo, str_ruta_archivo, descripcion, fecha_documento, fecha_creacion, usuario, observacion
+from (
+        SELECT * FROM "ardid".view_documentos_anexos where id = $1
       ) as ar`,
       [documento_id]
     );
@@ -381,7 +430,13 @@ router.delete("/documentos/:id", async (req, res) => {
       console.warn(`Archivo no encontrado en el sistema: ${rutaArchivo}`);
     }
 
-    // 3. Eliminar el registro de la base de datos
+    // 3. Actualizar a true bol_eliminado
+    await pool.query(
+      'UPDATE "ardid".documento_archivos SET bol_eliminado = true WHERE id = $1',
+      [id]
+    );
+
+    // 4. Eliminar el registro de la base de datos
     await pool.query('DELETE FROM "ardid".documento_archivos WHERE id = $1', [
       id,
     ]);
@@ -399,6 +454,86 @@ router.delete("/documentos/:id", async (req, res) => {
     } else {
       res.send("Archivo eliminado");
     }
+  } catch (err) {
+    console.error("Error al eliminar documento:", err.message);
+    res.status(500).send("Error en el servidor al eliminar el documento");
+  }
+});
+
+// Eliminar un anexo de un documento
+router.delete("/anexo/:id", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    // 1. Obtener la ruta del archivo desde la base de datos
+    const result = await pool.query(
+      'SELECT id, str_ruta_archivo FROM "ardid".view_documentos_anexos WHERE archivo_id = $1',
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).send("Anexo no encontrado");
+    }
+
+    const rutaArchivo = result.rows[0].str_ruta_archivo;
+    const documento_id = result.rows[0].id;
+
+    // 2. Eliminar el archivo del sistema de archivos
+    if (fs.existsSync(rutaArchivo)) {
+      // Crear carpeta 'eliminados' si no existe
+      const carpetaEliminados = path.join("/var/www/uploads", "eliminados");
+      if (!fs.existsSync(carpetaEliminados)) {
+        fs.mkdirSync(carpetaEliminados, { recursive: true });
+      }
+      // Copiar el archivo a la carpeta 'eliminados' manteniendo el mismo nombre
+      const nombreArchivo = path.basename(rutaArchivo);
+      const destino = path.join(carpetaEliminados, nombreArchivo);
+      let destinoFinal = destino;
+      if (fs.existsSync(destinoFinal)) {
+        const ext = path.extname(nombreArchivo);
+        const base = path.basename(nombreArchivo, ext);
+        const fecha = new Date().toISOString().replace(/[:.]/g, "-");
+        destinoFinal = path.join(carpetaEliminados, `${base}_${fecha}${ext}`);
+      }
+      try {
+        fs.copyFileSync(rutaArchivo, destinoFinal);
+        //console.log(`Archivo copiado a: ${destinoFinal}`);
+      } catch (err) {
+        console.error(
+          `Error al copiar el archivo a eliminados: ${err.message}`
+        );
+        return res
+          .status(500)
+          .send(
+            "No se pudo copiar el archivo a la carpeta eliminados. No se elimina el registro ni el archivo original."
+          );
+      }
+      // Eliminar el archivo original solo si la copia fue exitosa
+      try {
+        fs.unlinkSync(rutaArchivo);
+        //console.log(`Archivo original eliminado: ${rutaArchivo}`);
+      } catch (err) {
+        console.error(`Error al eliminar el archivo original: ${err.message}`);
+        return res
+          .status(500)
+          .send("No se pudo eliminar el archivo original después de copiarlo.");
+      }
+    } else {
+      console.warn(`Archivo no encontrado en el sistema: ${rutaArchivo}`);
+    }
+
+    // 3. Actualizar a true bol_eliminado
+    await pool.query(
+      'UPDATE "ardid".documento_anexos SET bol_eliminado = true WHERE id = $1',
+      [id]
+    );
+
+    // 4. Eliminar el registro de la base de datos
+    await pool.query('DELETE FROM "ardid".documento_anexos WHERE id = $1', [
+      id,
+    ]);
+
+    res.send("Anexo eliminado");
   } catch (err) {
     console.error("Error al eliminar documento:", err.message);
     res.status(500).send("Error en el servidor al eliminar el documento");
