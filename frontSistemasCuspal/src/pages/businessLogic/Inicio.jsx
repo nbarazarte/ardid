@@ -2,6 +2,7 @@ import React from "react";
 import Box from "@mui/material/Box";
 import Lottie from "lottie-react";
 import documento from "../../assets/LottieFiles/Animation - 1751558503886.json";
+import Logo from "../../components/Logo";
 
 const Inicio = () => {
   return (
@@ -13,12 +14,13 @@ const Inicio = () => {
       className="w-full flex justify-center"
     >
       <div className="max-w-screen-xl rounded-lg p-0 text-center">
-        <div className="flex items-center justify-center">
-          <Lottie
+        <div className="flex items-center justify-center pb-8 pt-8">
+          {/* <Lottie
             animationData={documento}
             loop={true}
             style={{ width: "20%", height: "20%" }}
-          />
+          /> */}
+          <Logo/>
         </div>
         <p className="text-lg">
           Archiva digitalmente los documentos de Puntos de Cuenta y Actas de Asamblea de la CUSPAL con
