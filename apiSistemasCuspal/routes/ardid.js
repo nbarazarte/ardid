@@ -2,14 +2,10 @@ const dotenv = require("dotenv");
 
 // Asegúrate de especificar la ruta correcta si tu archivo .env no está en el directorio raíz
 dotenv.config({ path: "../.env" });
-const axios = require("axios");
-const CryptoJS = require("crypto-js");
 const express = require("express");
 const router = express.Router();
 const pool = require("../db");
 const autenticarToken = require("../middlewares/autenticarToken"); // Asegúrate de que no use desestructuración
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const upload = require("../middlewares/multerConfig");
 const fs = require("fs");
 const path = require("path");
