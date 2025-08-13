@@ -20,9 +20,9 @@ const Inicio = () => {
             loop={true}
             style={{ width: "20%", height: "20%" }}
           /> */}
-          <Logo/>
+          {/* <Logo/> */}
         </div>
-        <p className="text-lg">
+        {/* <p className="text-lg">
           Archiva digitalmente los documentos de Puntos de Cuenta y Actas de Asamblea de la CUSPAL con
           facilidad. <br/>Nuestra plataforma te permite llevar un historial para un
           mejor control y disponibilidad de los archivos.
@@ -32,7 +32,7 @@ const Inicio = () => {
           <li>🎯 Guarda digitalmente los documentos de Puntos de Cuenta y Actas de Asamblea.</li>
           <li>🧾 Revisa el historial en cualquier momento.</li>
           <li>📲 Accede desde cualquier dispositivo.</li>
-        </ul>
+        </ul> */}
       </div>
     </Box>
   );

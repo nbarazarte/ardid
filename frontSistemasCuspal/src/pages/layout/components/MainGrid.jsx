@@ -26,7 +26,15 @@ export default function MainGrid() {
         variant="h6"
         sx={{ mb: 0 }}
       >
-        <div>{nombreSistema}</div>
+        <div
+          style={
+            location.pathname == "/inicio"
+              ? { color: "#111", fontWeight: "bold" }
+              : {}
+          }
+        >
+          {nombreSistema}
+        </div>
       </Typography>
 
       <Grid
