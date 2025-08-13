@@ -70,7 +70,7 @@ const SignInContainer = styled(Stack)(({ theme }) => ({
 const SignIn = (props) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
+  const direccion = import.meta.env.REACT_APP_URL_API_LOCAL_SEGURIDAD;
   const url = direccion;
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
   const headers = { Authorization: `Bearer ${tokenApi}` };

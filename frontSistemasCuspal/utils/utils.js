@@ -2,7 +2,7 @@ import axios from "axios";
 
 const handleLogout = async (navigate) => {
   const userId = localStorage.getItem("userId");
-  const direccion = import.meta.env.REACT_APP_URL_API_LOCAL;
+  const direccion = import.meta.env.REACT_APP_URL_API_LOCAL_SEGURIDAD;
   const url = direccion;
   const tokenApi = import.meta.env.REACT_APP_TOKEN;
   const headers = { Authorization: `Bearer ${tokenApi}` };
