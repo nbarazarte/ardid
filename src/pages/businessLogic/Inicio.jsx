@@ -20,7 +20,7 @@ const Inicio = () => {
             loop={true}
             style={{ width: "20%", height: "20%" }}
           /> */}
-          {/* <Logo/> */}
+          <Logo/> 
         </div>
         {/* <p className="text-lg">
           Archiva digitalmente los documentos de Puntos de Cuenta y Actas de Asamblea de la CUSPAL con

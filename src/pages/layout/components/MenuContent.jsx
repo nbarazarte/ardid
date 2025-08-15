@@ -22,7 +22,7 @@ const mainListItems = [
     ruta: `/inicio`,
   },
   {
-    text: "Guardar",
+    text: "Archivar",
     icon: <SaveIcon />,
     //ruta: `/${import.meta.env.REACT_APP_PREFIJO}/guardar`,
     ruta: `/guardar`,

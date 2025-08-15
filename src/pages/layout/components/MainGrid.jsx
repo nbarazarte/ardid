@@ -27,11 +27,11 @@ export default function MainGrid() {
         sx={{ mb: 0 }}
       >
         <div
-          style={
+          /* style={
             location.pathname == "/inicio"
               ? { color: "#111", fontWeight: "bold" }
               : {}
-          }
+          } */
         >
           {nombreSistema}
         </div>

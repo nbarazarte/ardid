@@ -8,7 +8,10 @@ import Header from "./components/Header";
 import MainGrid from "./components/MainGrid";
 import SideMenu from "./components/SideMenu";
 import AppTheme from "../shared-theme/AppTheme";
-import imagenFondo from "../../assets/images/Fondo Generico Nov 2022.jpg";
+import imagenFondo from "../../assets/images/fondoLight.png";
+import imagenFondo_oscuro from "../../assets/images/fondoDark.png";
+import { useSelector } from "react-redux";
+
 import {
   chartsCustomizations,
   dataGridCustomizations,
@@ -24,6 +27,10 @@ const xThemeComponents = {
 };
 
 export default function Dashboard(props) {
+  const muiMode = useSelector((state) => state.plantilla.muiMode);
+
+  //console.log("muiMode", muiMode);
+
   return (
     <AppTheme {...props} themeComponents={xThemeComponents}>
       <CssBaseline enableColorScheme />
@@ -38,7 +45,10 @@ export default function Dashboard(props) {
             sx={{
               width: "100%",
               maxWidth: { sm: "100%", md: "1200px" },
-              backgroundImage: `url(${imagenFondo})`,
+              backgroundImage:
+                muiMode == "light"
+                  ? `url(${imagenFondo})`
+                  : `url(${imagenFondo_oscuro})`,
               backgroundSize: "cover",
               backgroundPosition: "center",
               backgroundRepeat: "no-repeat",

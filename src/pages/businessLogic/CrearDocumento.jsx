@@ -428,7 +428,7 @@ const GuardarPuntoCuenta = () => {
                 className="justify-center pt-6"
               >
                 <Button type="submit" variant="contained">
-                  Guardar
+                  Archivar
                 </Button>
               </Stack>
             </>
